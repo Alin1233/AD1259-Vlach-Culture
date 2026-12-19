@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	AD1259 - Vlach Culture : backstories of the six Vlach companions (templates in
+	vlach_generated_wanderers.xml, designed in tools/vlach.config.psd1).
+
+	The game looks the texts up as "<part>.<wanderer id>": prebackstory, backstory_a/b/c
+	(the story), response_1 / response_2 (the player's sympathetic or critical answer),
+	backstory_d (why they are looking for work) and generic_backstory (short version).
+
+	The stories are fiction set in documented history; docs/CONTENT.md lists the sources
+	and marks what is legend or later tradition.
+-->
+<strings>
+	<!-- 0. Carpathian shepherd archer: transhumance, the Tatar invasion of 1241 -->
+	<string id="prebackstory.spc_wanderer_vlach_0" text="{=ad1259vlach_w0_pre}Sit, then. A shepherd's story is short, but the road in it is long."/>
+	<string id="backstory_a.spc_wanderer_vlach_0" text="{=ad1259vlach_w0_a}My people summer the flocks on the high pastures under the peaks south of the Olt, in what the Hungarian charters call the Land of the Vlachs, and winter them in the reed marshes by the Danube. I made that journey twice a year with six hundred sheep, a dozen dogs and my father's bow."/>
+	<string id="backstory_b.spc_wanderer_vlach_0" text="{=ad1259vlach_w0_b}Then the Tatars came through the passes, eighteen years ago now. My father stayed at the sheepfold to slow them down while we drove the flock up where horses cannot climb. The old men who went back for him found three Tatars with his arrows in them, but they never found him."/>
+	<string id="backstory_c.spc_wanderer_vlach_0" text="{=ad1259vlach_w0_c}I kept the flock alive that year and for many years after. Then a hard winter killed half of it, the boyar took his share of the rest, and last spring Cuman raiders drove off what was left. I still have the bow."/>
+	<string id="response_1.spc_wanderer_vlach_0" text="{=ad1259vlach_w0_r1}A man who kept a flock alive against wolves and Tatars is a man worth having."/>
+	<string id="response_2.spc_wanderer_vlach_0" text="{=ad1259vlach_w0_r2}Losing a whole flock sounds more like carelessness than bad luck."/>
+	<string id="backstory_d.spc_wanderer_vlach_0" text="{=ad1259vlach_w0_d}So now I follow my bow. If you need someone who sees the rider before the rider sees him, and who knows every pass from the Iron Gates to the Bârsa, I am that man."/>
+	<string id="generic_backstory.spc_wanderer_vlach_0" text="{=ad1259vlach_w0_g}I am a Vlach shepherd from the mountains south of the Olt. I have walked the passes between the high pastures and the Danube since I could stand, and I put my arrows where I look."/>
+
+	<!-- 1. Cuman-Vlach rider: Köten's Cumans in Hungary (1239-1241), the flight to Bulgaria -->
+	<string id="prebackstory.spc_wanderer_vlach_1" text="{=ad1259vlach_w1_pre}My name? The Vlachs call me Coman. It is just their word for Cuman, so you already know half my story."/>
+	<string id="backstory_a.spc_wanderer_vlach_1" text="{=ad1259vlach_w1_a}My mother was a Cuman of the steppe beyond the Milcov, where the Hungarian friars built their bishopric for the Cumans. My father was a Vlach horseman. Our two peoples have ridden together since Peter and Asen raised the Vlachs against Constantinople, so nobody thought it strange."/>
+	<string id="backstory_b.spc_wanderer_vlach_1" text="{=ad1259vlach_w1_b}When the Tatars came, Khan Köten led forty thousand tents into Hungary for shelter. The Hungarians murdered him in Pest, and the Cumans rode south burning everything in their way. I was a boy on my mother's saddle. We did not stop until we crossed the Danube into Bulgaria."/>
+	<string id="backstory_c.spc_wanderer_vlach_1" text="{=ad1259vlach_w1_c}I grew up among my father's people on the Danube, but I ride like my mother's. I have carried a bow for Bulgarian boyars, for Vlach kenezes and once for a Hungarian count, and not all of them were sorry to see me go."/>
+	<string id="response_1.spc_wanderer_vlach_1" text="{=ad1259vlach_w1_r1}You shoot like a Cuman and know the Vlach country. I can use a man like that."/>
+	<string id="response_2.spc_wanderer_vlach_1" text="{=ad1259vlach_w1_r2}A rider who leaves his lords on bad terms is a rider I would have to watch."/>
+	<string id="backstory_d.spc_wanderer_vlach_1" text="{=ad1259vlach_w1_d}My last lord paid me in promises, so I paid him in absence. If your silver is real, my horse and my bow are yours."/>
+	<string id="generic_backstory.spc_wanderer_vlach_1" text="{=ad1259vlach_w1_g}I am half Cuman and half Vlach. I fled Hungary as a child with Khan Köten's people and grew up on the Danube, and I have been a horse archer for hire ever since."/>
+
+	<!-- 2. Orthodox monk and scribe: Slavonic letters, a Romance tongue, Kinnamos and Innocent III -->
+	<string id="prebackstory.spc_wanderer_vlach_2" text="{=ad1259vlach_w2_pre}Bless you. I will tell you, but forgive an old scribe if he talks like a book."/>
+	<string id="backstory_a.spc_wanderer_vlach_2" text="{=ad1259vlach_w2_a}I was given to a monastery near Tarnovo as a boy and learned my letters there: Slavonic for the psalter and the charters, a little Greek for the physicians' books. I became a grămătic, a scribe. I wrote the boyars' deeds of gift and bled their fevers."/>
+	<string id="backstory_b.spc_wanderer_vlach_2" text="{=ad1259vlach_w2_b}We pray in Slavonic and the boyars write in Slavonic, yet at our hearths we say pâine, apă, cer: bread, water and heaven in the tongue of Rome. I have never understood it. A Greek monk once told me that their histories say the Vlachs are old colonists from Italy. And the Pope of Rome himself wrote to Tsar Ioniţă that his forefathers came from the city of Rome."/>
+	<string id="backstory_c.spc_wanderer_vlach_2" text="{=ad1259vlach_w2_c}But since the last of the Asens was murdered, three men have called themselves tsar, and a monastery that wrote for the wrong one is no safe place for a scribe. I took my herbs and my pens and went north of the Danube, where people still need both."/>
+	<string id="response_1.spc_wanderer_vlach_2" text="{=ad1259vlach_w2_r1}A man who can heal and write is worth more than ten swords."/>
+	<string id="response_2.spc_wanderer_vlach_2" text="{=ad1259vlach_w2_r2}A monk who leaves his monastery when it becomes dangerous is not much of a monk."/>
+	<string id="backstory_d.spc_wanderer_vlach_2" text="{=ad1259vlach_w2_d}A war band needs someone to sew wounds and keep the accounts honest. I can do both, and I will pray for you into the bargain."/>
+	<string id="generic_backstory.spc_wanderer_vlach_2" text="{=ad1259vlach_w2_g}I am an Orthodox monk and a scribe from a monastery near Tarnovo. I know Slavonic letters, some Greek physic and a good deal about wounds."/>
+
+	<!-- 3. Kenez's daughter: the 1247 Diploma gives the kenezates of Oltenia to the Hospitallers -->
+	<string id="prebackstory.spc_wanderer_vlach_3" text="{=ad1259vlach_w3_pre}They call me Cneajna, the kenez's daughter, though my father's hall has been ashes for a year."/>
+	<string id="backstory_a.spc_wanderer_vlach_3" text="{=ad1259vlach_w3_a}My father was a kenez in the land of Severin, below the mountains: he judged the villages of his valley, led their men to war and gathered the tribute. Twelve years ago a king's man came to his hall and read us a parchment. King Béla had given our land to the Knights of Saint John, the men with the white cross."/>
+	<string id="backstory_b.spc_wanderer_vlach_3" text="{=ad1259vlach_w3_b}The knights were to take the land's revenues, the tolls, the mills, the fisheries, and pay the king his share. My father said a parchment cannot hold a valley. He was right: the knights came twice and left. But the king's men kept coming for the tribute, and the third time my father refused them."/>
+	<string id="backstory_c.spc_wanderer_vlach_3" text="{=ad1259vlach_w3_c}They burned the hall. My brothers are children, so I led what was left of my father's men into the forest, and for a year we lived as the old Vlachs did, in the woods and the passes. Then the men went home one by one, and I had to decide what I am."/>
+	<string id="response_1.spc_wanderer_vlach_3" text="{=ad1259vlach_w3_r1}You kept your father's men together for a year in the forest. I could use a captain like that."/>
+	<string id="response_2.spc_wanderer_vlach_3" text="{=ad1259vlach_w3_r2}Your father defied his king and lost everything. Perhaps the lesson is to pay the tribute."/>
+	<string id="backstory_d.spc_wanderer_vlach_3" text="{=ad1259vlach_w3_d}I can ride, fight and lead, and I have learned what a lord owes the people under him. Give me a place in your company, and one day I will win back my father's valley."/>
+	<string id="generic_backstory.spc_wanderer_vlach_3" text="{=ad1259vlach_w3_g}I am the daughter of a Vlach kenez from the land of Severin. Our land was given away by the king of Hungary and our hall was burned. I led my father's men for a year, and now I look for a captain worth following."/>
+
+	<!-- 4. The Roman: a Vlach in the service of the Latin Empire; Rome, Romaioi and rumâni -->
+	<string id="prebackstory.spc_wanderer_vlach_4" text="{=ad1259vlach_w4_pre}Why do they call me the Roman? Pour the wine, and I will tell you. It is a better joke than you think."/>
+	<string id="backstory_a.spc_wanderer_vlach_4" text="{=ad1259vlach_w4_a}I am a Vlach from the mountains of the Haemus, where the Asens came from. At twenty I went to Constantinople to fight for the Latin emperor. The Greeks there call themselves Romans, Romaioi, though they speak Greek. They called me a Vlach, and the Latins took me for a Greek."/>
+	<string id="backstory_b.spc_wanderer_vlach_4" text="{=ad1259vlach_w4_b}Then I sailed with a Venetian galley to Venice. In the fish market I asked for bread and water the way my mother did, pâine and apă, and the fishwife answered me pan and aqua and gave me both. That day I understood what the old women at home mean when they say we are rumâni. Rumân is only how a shepherd says Romanus."/>
+	<string id="backstory_c.spc_wanderer_vlach_4" text="{=ad1259vlach_w4_c}So in Constantinople I was a Roman among Greeks who call themselves Romans, and in Italy a Roman whose Latin the Latins almost understood. But the Latin Empire is dying. Every summer the Greeks of Nicaea come closer to the walls, and the emperor cannot pay his men. I came home."/>
+	<string id="response_1.spc_wanderer_vlach_4" text="{=ad1259vlach_w4_r1}A soldier who has seen Constantinople and Venice will see things in a fight that others miss."/>
+	<string id="response_2.spc_wanderer_vlach_4" text="{=ad1259vlach_w4_r2}You sold your sword to the Latins who sacked Constantinople. That is nothing to boast about."/>
+	<string id="backstory_d.spc_wanderer_vlach_4" text="{=ad1259vlach_w4_d}I know how the Latins hold a shield wall and how the Greeks break one. If you have need of a man who has done both, I am for hire."/>
+	<string id="generic_backstory.spc_wanderer_vlach_4" text="{=ad1259vlach_w4_g}I am a Vlach from the Haemus. I served the Latin emperor in Constantinople and sailed to Venice, where they understood my speech, which is how I got my name. I know infantry fighting better than most."/>
+
+	<!-- 5. Of Grădişte: the Dacian and Roman ruins of the Haţeg country, the church of Densuş -->
+	<string id="prebackstory.spc_wanderer_vlach_5" text="{=ad1259vlach_w5_pre}Mine is a story about old stones. My village is full of them."/>
+	<string id="backstory_a.spc_wanderer_vlach_5" text="{=ad1259vlach_w5_a}I am from Grădişte in the Haţeg country. In the valley lie the stones of a dead city with carved letters no one can read, and they are built into the houses and chapels all around. Two days' walk to the north-east, over the mountains, there are older walls still: terraces and great stones in the beech forest, where I took the goats in summer."/>
+	<string id="backstory_b.spc_wanderer_vlach_5" text="{=ad1259vlach_w5_b}The old women say giants raised them before the Flood. When I was a boy, my grandfather dug a curved iron blade out of the ground up there, too rotten to use, and had the smith forge its twin. I learned to fight with it on those summer pastures, and the wolves and cattle thieves of the valley have felt it since."/>
+	<string id="backstory_c.spc_wanderer_vlach_5" text="{=ad1259vlach_w5_c}A scribe passing through once told me the Greek books name the people who built the walls in the mountains: Dacians, who fought the Romans and lost. The valley city was Rome's. I grew up between the two, and whether either people were my forefathers, only God knows; the walls don't say."/>
+	<string id="response_1.spc_wanderer_vlach_5" text="{=ad1259vlach_w5_r1}Whoever built those walls, I would be glad to have the man who guards them."/>
+	<string id="response_2.spc_wanderer_vlach_5" text="{=ad1259vlach_w5_r2}That is a fine tale about giants and buried swords. Can you fight as well as you tell it?"/>
+	<string id="backstory_d.spc_wanderer_vlach_5" text="{=ad1259vlach_w5_d}The king's man at Haţeg wants his due in goats, and I would rather swing this blade for someone who pays than against someone who takes. Are you that someone?"/>
+	<string id="generic_backstory.spc_wanderer_vlach_5" text="{=ad1259vlach_w5_g}I am a highlander from Grădişte in the Haţeg country, among the ruins of the Romans, and I know the Dacian walls in the mountains beyond. I fight with a two-handed curved blade made after one my grandfather dug up there."/>
+</strings>

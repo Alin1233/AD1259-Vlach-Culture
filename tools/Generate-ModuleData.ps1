@@ -4,13 +4,19 @@
 
 .DESCRIPTION
     Reads the design in tools/vlach.config.psd1 and Bulgaria's data from an installed
-    Anno Domini 1259, and writes five files into Module/ModuleData:
+    Anno Domini 1259, and writes ten files into Module/ModuleData:
 
       vlach_generated_culture.xml     SPCultures      the playable Vlach culture
       vlach_generated_troops.xml      NPCCharacters   the Vlach troop tree
       vlach_generated_characters.xml  NPCCharacters   notable / headman / lord / child-education templates
       vlach_generated_equipment.xml   EquipmentRosters culture-tagged and culture-keyed rosters
-      vlach_generated_troop_equipment.xml EquipmentRosters gear of the Vlach troops
+                                                      (lord, lady and ruler templates get the noble gear)
+      vlach_generated_troop_equipment.xml EquipmentRosters gear of the troops, nobles and companions
+      vlach_generated_wanderers.xml   NPCCharacters   the Vlach companions (wanderer templates)
+      vlach_generated_skills.xml      SkillSets       the companions' skills
+      vlach_generated_clans.xml       Factions        the Vlach clans added to Bulgaria
+      vlach_generated_nobles.xml      NPCCharacters   wives and children of the kenezes
+      vlach_generated_heroes.xml      Heroes          their family ties and clans
 
     The output is deterministic: running it twice on the same AD1259 version produces
     identical files, so the generated files can be committed and reviewed.
@@ -72,6 +78,22 @@ function New-Header([string]$what) {
            "Do not edit by hand: change tools/vlach.config.psd1 and run the generator again. $what "
 }
 
+# Gear sets: one hashtable per set, slot = item id. Slots are written in this order.
+$slotOrder = @('Item0', 'Item1', 'Item2', 'Item3', 'Head', 'Cape', 'Body', 'Gloves', 'Leg', 'Horse', 'HorseHarness')
+$skillOrder = @('Athletics', 'Riding', 'OneHanded', 'TwoHanded', 'Polearm', 'Bow', 'Crossbow', 'Throwing')
+
+function New-GearSet([System.Xml.XmlDocument]$Doc, [hashtable]$Set, [bool]$Civilian, [string]$Where) {
+    foreach ($k in $Set.Keys) { if ($slotOrder -notcontains $k) { throw "${Where}: unknown slot '$k'." } }
+    $es = $Doc.CreateElement('EquipmentSet')
+    if ($Civilian) { $es.SetAttribute('equipmentType', 'Civilian') }
+    foreach ($slot in $slotOrder) {
+        if (-not $Set.ContainsKey($slot)) { continue }
+        $e = $Doc.CreateElement('Equipment'); $e.SetAttribute('slot', $slot); $e.SetAttribute('id', "Item.$($Set[$slot])")
+        [void]$es.AppendChild($e)
+    }
+    return $es
+}
+
 # =================================================================================
 # 1. Equipment rosters
 # =================================================================================
@@ -91,6 +113,33 @@ foreach ($rel in $cfg.EquipmentSources) {
         if ($rosters.Contains($newId)) { $rosters.Remove($newId); $duplicates++ }
         $rosters.Add($newId, @{ Node = $clone; From = "$rel : $id" })
     }
+}
+# Noble sets are named *_battle or *_civilian; the name must match the roster it fills.
+function Test-NobleSetKind([string]$SetName, [bool]$Civilian, [string]$Where) {
+    if ($SetName -notmatch '_(battle|civilian)$') { throw "Noble set '$SetName' must be named *_battle or *_civilian." }
+    if (($Matches[1] -eq 'civilian') -ne $Civilian) {
+        throw "${Where}: noble set '$SetName' does not fit a $(if ($Civilian) { 'civilian' } else { 'battle' }) roster."
+    }
+}
+
+# Noble gear: replace the sets of the lord, lady and ruler templates (flags are kept).
+foreach ($rid in ($cfg.RosterOverrides.Keys | Sort-Object)) {
+    if (-not $rosters.Contains($rid)) { throw "RosterOverrides: '$rid' is not a cloned roster." }
+    $setName = $cfg.RosterOverrides[$rid]
+    if (-not $cfg.NobleSets.ContainsKey($setName)) { throw "RosterOverrides: unknown noble set '$setName'." }
+    $node = $rosters[$rid].Node
+    $old = @($node.SelectNodes('EquipmentSet'))
+    $types = @($old | ForEach-Object { $_.GetAttribute('equipmentType') -eq 'Civilian' } | Sort-Object -Unique)
+    if ($types.Count -ne 1) { throw "RosterOverrides: '$rid' has no sets, or mixes battle and civilian sets." }
+    $civilian = [bool]$types[0]
+    Test-NobleSetKind $setName $civilian "RosterOverrides '$rid'"
+    $anchor = $node.SelectSingleNode('Flags')
+    foreach ($o in $old) { [void]$node.RemoveChild($o) }
+    foreach ($set in $cfg.NobleSets[$setName]) {
+        $es = New-GearSet $equipment $set $civilian "Noble set $setName"
+        if ($anchor) { [void]$node.InsertBefore($es, $anchor) } else { [void]$node.AppendChild($es) }
+    }
+    $rosters[$rid].From += " (gear replaced by noble set '$setName')"
 }
 foreach ($key in $rosters.Keys) {
     $entry = $rosters[$key]
@@ -162,24 +211,12 @@ Write-Host ("  NPC templates     : {0} ({1} dangling equipment references droppe
 # copied from AD1259's troops. Gear goes into rosters of our own:
 #   vlach_<troop>_bat   battle variants of one troop
 #   vlach_civ_<set>     shared civilian sets
-$slotOrder = @('Item0', 'Item1', 'Item2', 'Item3', 'Head', 'Cape', 'Body', 'Gloves', 'Leg', 'Horse', 'HorseHarness')
-$skillOrder = @('Athletics', 'Riding', 'OneHanded', 'TwoHanded', 'Polearm', 'Bow', 'Crossbow', 'Throwing')
 $troopGear = New-DataDocument -Root 'EquipmentRosters' -Comment (New-Header 'Battle and civilian gear of the Vlach troops (designed in the config).')
 
 function Add-GearRoster([string]$Id, [object[]]$Sets, [bool]$Civilian, [string]$Note) {
     $r = $troopGear.CreateElement('EquipmentRoster')
     $r.SetAttribute('id', $Id); $r.SetAttribute('culture', "Culture.$cultureId")
-    foreach ($set in $Sets) {
-        foreach ($k in $set.Keys) { if ($slotOrder -notcontains $k) { throw "Roster ${Id}: unknown slot '$k'." } }
-        $es = $troopGear.CreateElement('EquipmentSet')
-        if ($Civilian) { $es.SetAttribute('equipmentType', 'Civilian') }
-        foreach ($slot in $slotOrder) {
-            if (-not $set.ContainsKey($slot)) { continue }
-            $e = $troopGear.CreateElement('Equipment'); $e.SetAttribute('slot', $slot); $e.SetAttribute('id', "Item.$($set[$slot])")
-            [void]$es.AppendChild($e)
-        }
-        [void]$r.AppendChild($es)
-    }
+    foreach ($set in $Sets) { [void]$r.AppendChild((New-GearSet $troopGear $set $Civilian "Roster $Id")) }
     [void]$troopGear.DocumentElement.AppendChild($troopGear.CreateComment(" $Note "))
     [void]$troopGear.DocumentElement.AppendChild($r)
 }
@@ -237,8 +274,72 @@ foreach ($t in $cfg.Troops) {
     [void]$troops.DocumentElement.AppendChild($n)
 }
 Save-XmlFile $troops (Join-Path $OutDir 'vlach_generated_troops.xml')
+
+# Rosters of the eight named Vlach nobles (vlach_lords.xslt points them here).
+foreach ($nr in $cfg.NobleRosters) {
+    if (-not $cfg.NobleSets.ContainsKey($nr.Sets)) { throw "NobleRosters $($nr.Id): unknown noble set '$($nr.Sets)'." }
+    Test-NobleSetKind $nr.Sets ([bool](Get-Opt $nr 'Civilian')) "NobleRosters '$($nr.Id)'"
+    Add-GearRoster $nr.Id @($cfg.NobleSets[$nr.Sets]) ([bool](Get-Opt $nr 'Civilian')) "Vlach nobles: noble set '$($nr.Sets)'"
+}
+
+# =================================================================================
+# 3b. Companions (wanderer templates) and their skills
+# =================================================================================
+$allSkills = $skillOrder + @('Crafting', 'Scouting', 'Tactics', 'Roguery', 'Charm', 'Leadership', 'Trade', 'Steward', 'Medicine', 'Engineering')
+$wanderers = New-DataDocument -Root 'NPCCharacters' -Comment (New-Header 'The Vlach companions. Backstories: vlach_wanderer_strings.xml.')
+$skillSets = New-DataDocument -Root 'SkillSets' -Comment (New-Header 'Skills of the Vlach companions.')
+$i = 0
+foreach ($w in $cfg.Wanderers) {
+    foreach ($k in 'Id', 'Name', 'Female', 'Age', 'Voice', 'Face', 'Group', 'Traits', 'Skills', 'Battle', 'Civilian') {
+        if ($null -eq (Get-Opt $w $k)) { throw "Wanderer $(Get-Opt $w 'Id'): '$k' is missing in the config." }
+    }
+    foreach ($k in $w.Skills.Keys) { if ($allSkills -notcontains $k) { throw "Wanderer $($w.Id): unknown skill '$k'." } }
+
+    $ss = $skillSets.CreateElement('SkillSet'); $ss.SetAttribute('id', "$($w.Id)_skills")
+    foreach ($sid in $allSkills) {
+        if (-not $w.Skills.ContainsKey($sid)) { continue }
+        $sk = $skillSets.CreateElement('skill'); $sk.SetAttribute('id', $sid); $sk.SetAttribute('value', [string]$w.Skills[$sid])
+        [void]$ss.AppendChild($sk)
+    }
+    [void]$skillSets.DocumentElement.AppendChild($ss)
+
+    $short = $w.Id -replace '^spc_wanderer_', ''
+    Add-GearRoster "${short}_bat" @($w.Battle) $false "companion $($w.Id): battle"
+    Add-GearRoster "${short}_civ" @($w.Civilian) $true "companion $($w.Id): civilian"
+
+    $n = $wanderers.CreateElement('NPCCharacter')
+    $n.SetAttribute('id', $w.Id)
+    $n.SetAttribute('name', "{=ad1259vlach_wanderer_$i}$($w.Name)")
+    $n.SetAttribute('voice', $w.Voice)
+    $n.SetAttribute('age', [string]$w.Age)
+    $n.SetAttribute('is_template', 'true')
+    $n.SetAttribute('is_female', $(if ($w.Female) { 'true' } else { 'false' }))
+    $n.SetAttribute('default_group', $w.Group)
+    $n.SetAttribute('is_hero', 'false')
+    $n.SetAttribute('culture', "Culture.$cultureId")
+    $n.SetAttribute('occupation', 'Wanderer')
+    $n.SetAttribute('skill_template', "SkillSet.$($w.Id)_skills")
+    $face = $wanderers.CreateElement('face')
+    $fk = $wanderers.CreateElement('face_key_template'); $fk.SetAttribute('value', $w.Face)
+    [void]$face.AppendChild($fk); [void]$n.AppendChild($face)
+    $traits = $wanderers.CreateElement('Traits')
+    foreach ($tid in ($w.Traits.Keys | Sort-Object)) {
+        $t = $wanderers.CreateElement('Trait'); $t.SetAttribute('id', $tid); $t.SetAttribute('value', [string]$w.Traits[$tid]); [void]$traits.AppendChild($t)
+    }
+    [void]$n.AppendChild($traits)
+    $eq = $wanderers.CreateElement('Equipments')
+    $c = $wanderers.CreateElement('EquipmentSet'); $c.SetAttribute('id', "${short}_civ"); $c.SetAttribute('equipmentType', 'Civilian'); [void]$eq.AppendChild($c)
+    $b = $wanderers.CreateElement('EquipmentSet'); $b.SetAttribute('id', "${short}_bat"); [void]$eq.AppendChild($b)
+    [void]$n.AppendChild($eq)
+    [void]$wanderers.DocumentElement.AppendChild($wanderers.CreateComment(" $($w.Name) "))
+    [void]$wanderers.DocumentElement.AppendChild($n)
+    $i++
+}
+Save-XmlFile $wanderers (Join-Path $OutDir 'vlach_generated_wanderers.xml')
+Save-XmlFile $skillSets (Join-Path $OutDir 'vlach_generated_skills.xml')
 Save-XmlFile $troopGear (Join-Path $OutDir 'vlach_generated_troop_equipment.xml')
-Write-Host ("  troops            : {0} ({1} gear rosters)" -f @($cfg.Troops).Count, $troopGear.DocumentElement.SelectNodes('EquipmentRoster').Count)
+Write-Host ("  troops            : {0}; companions: {1}; gear rosters: {2}" -f @($cfg.Troops).Count, @($cfg.Wanderers).Count,
+    $troopGear.DocumentElement.SelectNodes('EquipmentRoster').Count)
 
 # =================================================================================
 # 4. Culture
@@ -256,6 +357,94 @@ foreach ($file in Get-ChildItem (Join-Path $data 'spclans') -Filter '*.xml') {
     if ($hit) { $clanBanner = $hit.GetAttribute('banner_key'); break }
 }
 if (-not $clanBanner) { throw "Clan '$($cfg.Culture.BannerFromClan)' (banner source) not found." }
+
+# =================================================================================
+# 3c. Clans: the Vlach polities of the 1247 Diploma (vassals of Bulgaria)
+# =================================================================================
+# A banner key is a list of layers of 10 numbers: mesh, colour 1, colour 2, size x,
+# size y, position x, position y, stroke, mirror, rotation. The new clans use the
+# AD1259 Vlach banner with its red (palette id 145) replaced.
+if ($cfg.Culture.BannerFromClan -ne $cfg.VlachClan) { throw "Culture.BannerFromClan must be the Vlach clan ($($cfg.VlachClan)): the new clans recolour its banner." }
+$bannerSource = (Read-XmlFile (Join-Path $data 'spclans\spclans_bulgaria.xml')).SelectSingleNode("/Factions/Faction[@id='$($cfg.VlachClan)']")
+if (-not $bannerSource) { throw "Clan '$($cfg.VlachClan)' not found in spclans_bulgaria.xml." }
+$kingdom = $bannerSource.GetAttribute('super_faction')
+$clans = New-DataDocument -Root 'Factions' -Comment (New-Header 'Vlach clans split off AD1259''s single Vlach clan (see the config for the history).')
+foreach ($cl in $cfg.Clans) {
+    if ($cl.Id -eq $cfg.VlachClan) { continue }   # kept, patched by vlach_clans.xslt
+    $parts = $clanBanner -split '\.'
+    if ($parts.Count % 10 -ne 0) { throw "Unexpected banner key format in $($cfg.VlachClan)." }
+    for ($l = 0; $l -lt $parts.Count; $l += 10) {
+        foreach ($c in 1, 2) { if ($parts[$l + $c] -eq '145') { $parts[$l + $c] = $cl.BannerColor } }
+    }
+    $f = $clans.CreateElement('Faction')
+    $f.SetAttribute('id', $cl.Id)
+    $f.SetAttribute('initial_home_settlement', "Settlement.$($cl.Home)")
+    $f.SetAttribute('name', "{=ad1259vlach_clan_$($cl.Id -replace '^vlach_clan_', '')}$($cl.Name)")
+    $f.SetAttribute('tier', [string]$cl.Tier)
+    $f.SetAttribute('owner', "Hero.$($cl.Owner)")
+    $f.SetAttribute('culture', "Culture.$cultureId")
+    $f.SetAttribute('super_faction', $kingdom)
+    $f.SetAttribute('is_noble', 'true')
+    $f.SetAttribute('banner_key', ($parts -join '.'))
+    [void]$clans.DocumentElement.AppendChild($clans.CreateComment(" $($cl.Name): $(@($cl.Members) -join ', ') "))
+    [void]$clans.DocumentElement.AppendChild($f)
+}
+Save-XmlFile $clans (Join-Path $OutDir 'vlach_generated_clans.xml')
+
+# Wives and children of the kenezes (lords of their own and Hero entries).
+$nobles = New-DataDocument -Root 'NPCCharacters' -Comment (New-Header 'Invented wives and children of the Vlach kenezes Ioan and Farcas.')
+$heroes = New-DataDocument -Root 'Heroes' -Comment (New-Header 'Family and clan of the nobles in vlach_generated_nobles.xml.')
+$clanIds = @($cfg.Clans | ForEach-Object { $_.Id })
+foreach ($nb in $cfg.NewNobles) {
+    foreach ($k in 'Id', 'Name', 'Female', 'Age', 'Voice', 'Skills', 'Clan', 'Face', 'Traits') {
+        if ($null -eq (Get-Opt $nb $k)) { throw "NewNobles $(Get-Opt $nb 'Id'): '$k' is missing in the config." }
+    }
+    if ($clanIds -notcontains $nb.Clan) { throw "NewNobles $($nb.Id): unknown clan '$($nb.Clan)'." }
+    if ($nb.Face -notmatch '^[0-9A-F]{128}$') { throw "NewNobles $($nb.Id): Face must be a 128-digit hex body key." }
+
+    $n = $nobles.CreateElement('NPCCharacter')
+    $n.SetAttribute('id', $nb.Id)
+    $n.SetAttribute('name', "{=ad1259vlach_$($nb.Id)}$($nb.Name)")
+    $n.SetAttribute('voice', $nb.Voice)
+    $n.SetAttribute('age', [string]$nb.Age)
+    $n.SetAttribute('is_female', $(if ($nb.Female) { 'true' } else { 'false' }))
+    $n.SetAttribute('is_hero', 'true')
+    $n.SetAttribute('culture', "Culture.$cultureId")
+    $n.SetAttribute('skill_template', "SkillSet.$($nb.Skills)")
+    $n.SetAttribute('occupation', 'Lord')
+    $n.SetAttribute('default_group', 'Cavalry')
+    $face = $nobles.CreateElement('face')
+    $bp = $nobles.CreateElement('BodyProperties')
+    $bp.SetAttribute('version', '4'); $bp.SetAttribute('age', [string]$nb.Age); $bp.SetAttribute('weight', '0.5'); $bp.SetAttribute('build', '0.5'); $bp.SetAttribute('key', $nb.Face)
+    [void]$face.AppendChild($bp)
+    $ht = $nobles.CreateElement('hair_tags'); $h = $nobles.CreateElement('hair_tag'); $h.SetAttribute('name', 'empire'); [void]$ht.AppendChild($h); [void]$face.AppendChild($ht)
+    if (-not $nb.Female) { $bt = $nobles.CreateElement('beard_tags'); $b = $nobles.CreateElement('beard_tag'); $b.SetAttribute('name', 'empire'); [void]$bt.AppendChild($b); [void]$face.AppendChild($bt) }
+    [void]$n.AppendChild($face)
+    [void]$n.AppendChild($nobles.CreateElement('skills'))
+    $traits = $nobles.CreateElement('Traits')
+    foreach ($tid in ($nb.Traits.Keys | Sort-Object)) {
+        $t = $nobles.CreateElement('Trait'); $t.SetAttribute('id', $tid); $t.SetAttribute('value', [string]$nb.Traits[$tid]); [void]$traits.AppendChild($t)
+    }
+    [void]$n.AppendChild($traits)
+    $eq = $nobles.CreateElement('Equipments')
+    $b = $nobles.CreateElement('EquipmentSet'); $b.SetAttribute('id', 'vlach_lord_combat'); [void]$eq.AppendChild($b)
+    $c = $nobles.CreateElement('EquipmentSet'); $c.SetAttribute('id', $(if ($nb.Female) { 'vlach_noble_lady' } else { 'vlach_lord_noncombat' })); $c.SetAttribute('equipmentType', 'Civilian'); [void]$eq.AppendChild($c)
+    [void]$n.AppendChild($eq)
+    [void]$nobles.DocumentElement.AppendChild($n)
+
+    $hero = $heroes.CreateElement('Hero')
+    $hero.SetAttribute('id', $nb.Id)
+    foreach ($rel in 'Spouse', 'Father', 'Mother') {
+        $v = Get-Opt $nb $rel
+        if ($v) { $hero.SetAttribute($rel.ToLower(), "Hero.$v") }
+    }
+    $hero.SetAttribute('faction', "Faction.$($nb.Clan)")
+    [void]$heroes.DocumentElement.AppendChild($hero)
+}
+Save-XmlFile $nobles (Join-Path $OutDir 'vlach_generated_nobles.xml')
+Save-XmlFile $heroes (Join-Path $OutDir 'vlach_generated_heroes.xml')
+Write-Host ("  clans             : {0} new ({1}); {2} new nobles" -f ($clans.DocumentElement.SelectNodes('Faction').Count),
+    (($cfg.Clans | ForEach-Object { $_.Name }) -join ', '), @($cfg.NewNobles).Count)
 
 $culture = New-DataDocument -Root 'SPCultures' -Comment (New-Header "The playable Vlach culture. Attributes not set in the config are shared with '$templateId'.")
 $cu = $culture.ImportNode($cultureSrc, $true)

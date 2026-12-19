@@ -29,23 +29,49 @@ Only existing feat ids can be used; the exact percentages are those of the base 
 
 ### Names
 
-- **Male (40):** Basarab, Litovoi, Seneslau, Bărbat, Farcaş, Ioan, Mircea, Radu, Vlad, Dan,
-  Mihail, Neagu, Stanciu, Dragoş, Bogdan, Iuga, Costea, Stefan, Petru, Roman, Alexandru, Iancu,
-  Mihnea, Laiotă, Vlaicu, Negru, Stoica, Oprea, Dragomir, Stan, Dumitru, Andrei, Toma, Lupu,
-  Ursu, Coman, Balc, Drag, Tihomir, Nan
+- **Male (45):** Basarab, Litovoi, Seneslau, Bărbat, Farcaş, Ioan, Gelu, Asan, Ioniţă,
+  Dobromir, Ivanco, Mircea, Radu, Vlad, Dan, Mihail, Neagu, Stanciu, Dragoş, Bogdan, Iuga,
+  Costea, Ştefan, Petru, Roman, Alexandru, Iancu, Mihnea, Laiotă, Vlaicu, Negru, Stoica, Oprea,
+  Dragomir, Stan, Dumitru, Andrei, Toma, Lupu, Ursu, Coman, Balc, Drag, Tihomir, Nan
 - **Female (32):** Ana, Maria, Elena, Ioana, Despina, Stana, Rada, Neaga, Calea, Marina,
   Smaranda, Domnica, Ilinca, Velica, Anca, Bălaşa, Voica, Stanca, Caplea, Anastasia, Irina,
   Teodora, Margareta, Florica, Dobra, Neacşa, Floarea, Eufrosina, Vişa, Sora, Muşa, Zamfira
-- **Clans (8):** Basarab, Dăneşti, Drăculeşti, Muşatini, Craioveşti, Bogdăneşti, Lupeşti, Bărbăteşti
+- **Clans (18):** Basarab, Dăneşti, Drăculeşti, Muşatini, Craioveşti, Bogdăneşti, Lupeşti,
+  Bărbăteşti, Fărcăşeşti, Litoveşti, Seneslăveşti, Ioneşti, Haţegani, Argeşeni, Amlăşeni,
+  Bârseni, Jieni, Lotreni
 
-Letters are limited to those AD1259's own texts already use (ă â î ş); ș/ț (comma below) are
-avoided because the game fonts are not known to contain them. "Stefan" is written without
-Ş for the same reason.
+v1.3.0 added names of 12th-13th century Vlachs from the sources: Gelu (*Gelou quidam Blacus*
+in the Gesta Hungarorum, c. 1200), and Asan, Ioniţă (Kaloyan, *Ioannitzes* in Niketas
+Choniates), Dobromir and Ivanco from the Asen rising of 1185 and its aftermath. Names of later
+rulers (Basarab, Mircea, Mihnea, ...) stay in the pool for variety. The clan names, which the
+game uses for clans it creates later, add "-eşti" patronymics built on the lords of 1247 and
+1279 and names for the people of a land (Haţegani: the people of Haţeg) to the later
+dynasties.
+
+Romanian letters use the cedilla forms ş ţ: the game's text fonts (Galahad, Fira Sans) contain
+ă â î ş ţ but not the comma-below ș ț. Check 8 tests every non-ASCII letter of the module's
+names and texts against both fonts.
 
 ### Texts
 
 `vlach_strings.xml`: culture description, adjectives, realm names (*Voivodeship of Wallachia*,
-ruler *Voivode / Voivodess*), and how Vlach nobles introduce themselves.
+ruler *Voivode*, or *Doamna* for a woman, the title of a ruler's lady), the title clan leaders
+are addressed with (*Cneaz* / *Cneajna*), and how Vlach nobles introduce themselves. The game
+picks that title by the culture of the clan leader's kingdom, so it shows only in a Vlach
+kingdom (one the player founds). The four Vlach clans serve Bulgaria, for which AD1259 defines
+no title, so Seneslau, Litovoi, Ioan and Farcaş appear under their plain names. Calling every
+noble *Cneaz* is a simplification: voivodes such as Seneslau ranked above the kenezes, and
+*cneajnă* properly means a prince's daughter (a kenez's wife was a *cneaghină*).
+
+The culture description and one introduction (for calculating nobles) carry the Roman
+identity: the Vlachs speak a Romance language and probably already call themselves *rumâni*,
+from *Romanus*, while they follow the Slavonic rite of the Bulgarian and Greek churches. No
+charter of theirs survives before the 1360s (Vladislav Vlaicu's). The self-name is first written down in the
+16th century (Italian travellers, the Neacşu letter of 1521). That it was used in 1259 is an
+inference, but a common one.
+
+Village headmen and other notables keep the game's titles (Headman, Artisan, ...). The engine
+sets those by occupation, so *cneaz* or *jude* for headmen would need code.
 
 ## Troop tree
 
@@ -78,7 +104,7 @@ shared civilian sets (`vlach_civ_peasant`, `_soldier`, `_rider`, `_noble`).
 Historical basis: lightly armoured mountain fighters relying on ambush and archery (at Posada,
 1330, Basarab's men destroyed a royal Hungarian army in a pass with arrows and stones); the
 "great host" of peasants and shepherds and the "small host" of boyars and their armed men;
-local leaders called knezi (cnezi) and voivodes (Litovoi and Seneslau in 1247-1277); Cuman
+local leaders called knezi (cnezi) and voivodes (Litovoi and Seneslau in 1247; a Litovoi fell around 1277-1280); Cuman
 influence on the light horse (Vlachs and Cumans fought together for the Asens from 1186);
 Byzantine, Bulgarian and Rus-Halych influence on noble armour. Folk dress: sheepskin vest
 (*cojoc*), fur cap (*căciulă*), wrapped shoes (*opinci*), wolf pelts, the axe (*bardă*).
@@ -126,21 +152,84 @@ volunteers (Vlach troop tree).
 
 The test suite checks that no Bulgarian-culture village of these six towns was left out.
 
-### The Vlach clan and its nobles
+### The Vlach clans and their nobles
 
-`clan_bulgaria_3` *Vlachs of Muntenia and Oltenia* gets the Vlach culture and **stays in the
-Kingdom of Bulgaria**. Its nobles:
+AD1259 puts all eight Vlach nobles in one clan, *Vlachs of Muntenia and Oltenia*
+(`clan_bulgaria_3`). The 1247 Diploma of the Knights Hospitaller, issued by Béla IV of Hungary,
+names four separate Vlach lords: the kenezates of Ioan and Farcaş, which the king gave to the
+knights; the land of the voivode Litovoi (*terra Lytua*), left to the Vlachs; and the land of
+the voivode Seneslau east of the Olt. The knights kept half of the royal revenues from
+Litovoi's land, and Haţeg (*terra Harszoc*), named beside it, stayed with the king. A voivode
+Litovoi fell fighting the Hungarian king's men around 1277-1280 and his brother Bărbat was
+captured and ransomed; I. A. Pop argues he may not be the Litovoi of 1247. Since v1.3.0 the nobles are split
+into these four clans. All of them **stay in the Kingdom of Bulgaria**, as before, and no
+settlement changes owner.
 
-| Id | Name | Change |
+| Clan | Id | Tier | Home | Banner | Members |
+|---|---|---|---|---|---|
+| Seneslau | `clan_bulgaria_3` (renamed, patched by `vlach_clans.xslt`) | 4 | Giurgiu (was Bacău) | AD1259's Vlach banner | Seneslau, Ioana |
+| Litovoi | `vlach_clan_litovoi` | 3 | Piteşti | the same, blue | Litovoi, Eufrosina, Bărbat, Floarea |
+| Ioan | `vlach_clan_ioan` | 2 | Piteşti | the same, green | Ioan, Velica (26), Stan (6) |
+| Farcaş | `vlach_clan_farcas` | 2 | Piteşti | the same, brown | Farcaş, Neaga (20), Rada (2) |
+
+The new clans are generated into `vlach_generated_clans.xml`, and `vlach_heroes.xslt` moves the
+heroes. Seneslau keeps Bacău and Giurgiu. The others start without fiefs, at Piteşti (Craiova,
+one of its villages, is in Oltenia). Their historical lands (north Oltenia, Haţeg) are not held
+by Bulgaria on the AD1259 map.
+
+The Diploma names only the kenezes, so their families are invented: Ioan's wife Velica and son
+Stan, Farcaş's wife Neaga and daughter Rada (`vlach_generated_nobles.xml`,
+`vlach_generated_heroes.xml`). They give each clan an heir, and married lords have more
+children in game. Their faces are AD1259 face keys with a few facial features changed.
+
+| Id | Name | Clan | Change |
+|---|---|---|---|
+| `lord_bulgaria_3a` | Seneslau, Voivod of Muntenia (leader) | Seneslau | culture, gear |
+| `lord_bulgaria_3b` | Ioana | Seneslau | culture, gear |
+| `lord_bulgaria_3c` | **Ioan**, Kenez of South Oltenia (was "Johannes") | Ioan (leader) | culture, gear, name |
+| `lord_bulgaria_3d` | Farcaş, Kenez of North Oltenia | Farcaş (leader) | culture, gear |
+| `lord_bulgaria_3e` | Litovoi, Voivod of North Oltenia | Litovoi (leader) | culture, gear |
+| `lord_bulgaria_3f` | **Eufrosina** (was "Eufrosynia") | Litovoi | culture, gear, name |
+| `lord_bulgaria_3g` | **Bărbat, Brother of Litovoi** (was a second "Voivod of North Oltenia") | Litovoi | culture, gear, name |
+| `lord_bulgaria_3h` | Floarea | Litovoi | culture, gear |
+
+### Noble gear
+
+AD1259 dresses the Vlach and Bulgarian nobles as Western crusaders: great helms, surcoats and
+heater shields. The cloned culture templates even included kilts and tartan dresses. Vlach
+boyars of the 13th century probably fought as eastern heavy cavalry, as in Bulgaria and Rus, with
+Byzantine, Rus-Halych and Cuman influences; those under Hungary also used Western gear. No
+direct evidence of their equipment survives. At court the Bulgarian nobles of 1259 wore
+Byzantine-style long robes, as the donor portraits of the Boyana church show. The noble sets in the config:
+
+| Set | Used by | Gear |
 |---|---|---|
-| `lord_bulgaria_3a` | Seneslau, Voivod of Muntenia (clan leader) | culture |
-| `lord_bulgaria_3b` | Ioana | culture |
-| `lord_bulgaria_3c` | **Ioan**, Kenez of South Oltenia (was "Johannes") | culture, name |
-| `lord_bulgaria_3d` | Farcaş, Kenez of North Oltenia | culture |
-| `lord_bulgaria_3e` | Litovoi, Voivod of North Oltenia | culture |
-| `lord_bulgaria_3f` | **Eufrosina** (was "Eufrosynia") | culture, name |
-| `lord_bulgaria_3g` | Bărbat, Voivod of North Oltenia | culture |
-| `lord_bulgaria_3h` | Floarea | culture |
+| `lord_battle` (3 variants) | the eight nobles (`vlach_lord_combat`), lord and lady battle templates | Rus noble helmet, Bukvitza helmet or Byzantine officer's kettle; Byzantine lamellar over mail or scale; lamellar shoulders or fur cloak; kite shield, lance, sword or sabre, mace; charger or noble horse with half barding |
+| `lord_civilian` (3) | noblemen (`vlach_lord_noncombat`), lord civilian templates | fur hats, decorated tunic, luxury coat or Byzantine noble robes, fur cloak, sword or sabre |
+| `lady_civilian` (3) | noblewomen (`vlach_noble_lady`), lady templates | rich dresses with a head scarf or veil, fur cloak |
+| `ruler_battle`, `ruler_civilian`, `ruler_lady_civilian` | a Vlach kingdom's ruler (player-founded) | as the lords, with an imperial spatha, a decorated hat or a tiara |
+
+### Village productions
+
+| Village | AD1259 | Now | Why |
+|---|---|---|---|
+| Colentina (Giurgiu) | olive groves | fisheries | the Colentina is a marshy river with ponds on the Wallachian plain (today a chain of lakes made by 1930s dams); olives do not grow there |
+| Orhei (Mauricastro) | silk | vineyards | no silk production there; the Codri hills are old wine country |
+
+## Companions
+
+Six wanderer templates (`vlach_generated_wanderers.xml`), with skills in
+`vlach_generated_skills.xml` and backstories in `vlach_wanderer_strings.xml`. They appear in the
+taverns of Vlach-culture towns. `{FIRSTNAME}` is drawn from the Vlach name lists.
+
+| Companion | Role | Main skills | Historical basis | Fiction or legend |
+|---|---|---|---|---|
+| {FIRSTNAME} the Shepherd | archer, scout | Bow 150, Scouting 130 | transhumance between the mountains south of the Olt and the Danube; *terra Blacorum* (1222) and *silva Blacorum et Bissenorum* (1224), usually placed in what was later Făgăraş; the Tatar invasion of 1241 | his family |
+| {FIRSTNAME} Coman | horse archer | Riding 150, Bow 130 | Coman, a Romanian name from "Cuman"; the Cuman bishopric of Milcov (1227-1228); the Vlach-Cuman alliance of the Asen rising; Khan Köten's Cumans in Hungary, his murder at Pest (1241) and their flight to Bulgaria | his parents and employers |
+| {FIRSTNAME} the Grămătic | healer, steward | Medicine 140, Steward 90 | *grămătic* (scribe; the Romanian word is later, in Tarnovo it was *gramatik*); Slavonic as church language; Kinnamos (12th c.): the Vlachs "are said to be colonists from Italy"; Innocent III's letter of 1199 telling Kaloyan (Ioniţă) that his forefathers came from Rome; the rival tsars after the last Asens were killed (1256-1257): Constantine Tikh in Tarnovo, Rostislav in Vidin, Mitso | the monastery, and the Greek monk who told him of Kinnamos |
+| {FIRSTNAME} Cneajna | captain | Riding 120, Leadership 110 | *cneajnă*, a prince's or kenez's daughter; the 1247 Diploma giving the kenezates of Ioan and Farcaş to the Hospitallers, whose presence was short-lived (no document mentions them in Severin after 1251) | the king's man reading the grant, the burned hall and her year in the forest |
+| {FIRSTNAME} the Roman | infantry officer | One-handed 140, Tactics 110 | the Latin Empire of Constantinople (1204-1261) and its pay troubles; the Byzantines calling themselves *Romaioi*; Romanian and Italian everyday words (*pâine*, *apă*; Venetian *pan*, *aqua*) | his service and the Venice anecdote; the self-name *rumâni* is attested from the 16th century |
+| {FIRSTNAME} of Grădişte | two-handed fighter | Two-handed 150, Athletics 140 | Grădişte, the medieval village on the ruins of Ulpia Traiana Sarmizegetusa (Haţeg); Roman stones reused in the valley (the church of Densuş, built from them, is dated between the late 13th and the 14th century); the Dacian fortresses and circular sanctuaries of the Orăştie mountains, about 40 km north-east (Grădiştea de Munte), known today from excavation | the buried blade (a falx-like sword in game). He does not call himself a Dacian. A Dacian identity is a modern idea, so he only wonders whether the builders were his forefathers |
 
 ## Templates cloned from Bulgaria
 

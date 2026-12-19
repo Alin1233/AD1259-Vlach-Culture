@@ -4,16 +4,16 @@ A submod for **[Anno Domini 1259 continued](https://www.nexusmods.com/mountandbl
 (Mount & Blade II: Bannerlord) that adds a **playable Vlach culture** and gives the Romanian
 lands of the AD1259 map Vlach notables, nobles and recruits.
 
-Politics are untouched: the Vlach clan stays a vassal of the Kingdom of Bulgaria and every
-settlement keeps its owner.
+The Vlach clans stay vassals of the Kingdom of Bulgaria and every settlement keeps its owner.
 
 **Download on Nexus Mods: [AD1259 - Vlach Culture](https://www.nexusmods.com/mountandblade2bannerlord/mods/14624)**
-(this repository holds the source code; releases are published only on Nexus).
+(this repository holds the source code; releases are published only on Nexus). Nexus still has
+v1.2.0: v1.3.0 is in this repository only, until it is uploaded (build it with `build.ps1`).
 
 | | |
 |---|---|
 | Module id | `AD1259_Vlach` (folder `Modules\AD1259_Vlach`) |
-| Version | v1.2.0 |
+| Version | v1.3.0 |
 | Requires | Anno Domini 1259 **v1.5.7** and its required mods |
 | Built for | Bannerlord v1.5.7 |
 | Save games | **New campaign required.** Do not add it to, or remove it from, an existing save. |
@@ -31,16 +31,24 @@ settlement keeps its owner.
   warfare: peasant levies with fur caps and sheepskins, spearmen with javelins, axemen, archers
   and *plăieşi* (mountain-pass guards), Cuman-style horse archers, and a noble line of *viteji*,
   *curteni* and *boyars* in Byzantine and Rus-style mail and lamellar.
-- **Romanian names**: 40 male, 32 female and 8 clan names for every Vlach character generated
-  in game (notables, children, new lords, companions you create).
+- **Six Vlach companions** with their own backstories: a Carpathian shepherd archer, a
+  half-Cuman horse archer, an Orthodox monk and scribe, a kenez's daughter, *the Roman* (a Vlach
+  veteran of the Latin Empire) and a highlander from the Dacian and Roman ruins of Haţeg.
+- **Romanian names**: 45 male, 32 female and 18 clan names for every Vlach character generated
+  in game (notables, children, new lords, companions), including names of 12th-13th century
+  Vlachs from the sources.
 - **Vlach lands**: 23 settlements take the Vlach culture (Vlach notables and volunteers):
   - Bulgarian-held towns north of the Danube: Bacău, Giurgiu, Piteşti, Bălţi, Kellia (Chilia),
     Mauricastro (Cetatea Albă) and their 12 Bulgarian villages;
   - Transylvania proper (villages only, Hungary keeps them): Hunyad, Doboka, Kolozsvár,
     Küküllővár, Prázsmár.
-- **Vlach nobles**: the eight nobles of the clan *Vlachs of Muntenia and Oltenia* (Seneslau,
-  Litovoi, Farcaş, Bărbat, ...) become Vlach; "Johannes" and "Eufrosynia" take their Romanian
-  forms Ioan and Eufrosina.
+- **The four Vlach polities of the 1247 Diploma**: AD1259's clan *Vlachs of Muntenia and
+  Oltenia* is split into the clans of Seneslau, Litovoi, Ioan and Farcaş, all vassals of
+  Bulgaria. Ioan and Farcaş get a wife and a child each, so their houses can last. The eight
+  nobles become Vlach and wear eastern noble gear (Rus and Byzantine
+  helmets, lamellar, kite shields, long robes and fur caps) instead of crusader great helms.
+  "Johannes" and "Eufrosynia" take their Romanian forms Ioan and Eufrosina.
+- **Villages**: Colentina and Orhei produce fish and wine instead of olives and silk.
 
 Full lists are in [docs/CONTENT.md](docs/CONTENT.md).
 
@@ -53,7 +61,8 @@ Full lists are in [docs/CONTENT.md](docs/CONTENT.md).
 - AD1259's Bulgarian troop tree still contains its own Vlach branch (Vlach Taran, Ostean, Pandas,
   Sulitas). Those are Bulgarian-culture troops, recruited in Bulgarian settlements; this
   submod's troops are recruited in the Vlach settlements.
-- There are no Vlach wanderers (companions) yet: they need hand-written backstories.
+- Village headmen and other notables keep the game's titles (Headman, Artisan, ...): the
+  engine sets those by occupation, so *cneaz* or *jude* would need code.
 - The POC colour mod built into AD1259 has no Vlach-specific palette; it uses its defaults.
 
 ## Installation

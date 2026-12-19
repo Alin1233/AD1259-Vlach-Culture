@@ -61,12 +61,18 @@
         # The culture banner is the AD1259 Vlach clan banner (read from this clan).
         BannerFromClan = 'clan_bulgaria_3'
 
+        # Names (v1.3.0): the pool keeps the names of later Wallachian and
+        # Moldavian rulers (Basarab, Mircea, Mihnea, Laiotă, Iancu) and clans
+        # (Dăneşti, Drăculeşti, Muşatini...) for variety, and adds names of
+        # 12th-13th century Vlachs in the sources: Gelu (Gesta Hungarorum); Asan,
+        # Ioniţă (Kaloyan), Dobromir and Ivanco (the Asen rising and after).
         MaleNames = @(
-            'Basarab', 'Litovoi', 'Seneslau', 'Bărbat', 'Farcaş', 'Ioan', 'Mircea', 'Radu',
-            'Vlad', 'Dan', 'Mihail', 'Neagu', 'Stanciu', 'Dragoş', 'Bogdan', 'Iuga',
-            'Costea', 'Stefan', 'Petru', 'Roman', 'Alexandru', 'Iancu', 'Mihnea', 'Laiotă',
-            'Vlaicu', 'Negru', 'Stoica', 'Oprea', 'Dragomir', 'Stan', 'Dumitru', 'Andrei',
-            'Toma', 'Lupu', 'Ursu', 'Coman', 'Balc', 'Drag', 'Tihomir', 'Nan'
+            'Basarab', 'Litovoi', 'Seneslau', 'Bărbat', 'Farcaş', 'Ioan', 'Gelu', 'Asan',
+            'Ioniţă', 'Dobromir', 'Ivanco', 'Mircea', 'Radu', 'Vlad', 'Dan', 'Mihail',
+            'Neagu', 'Stanciu', 'Dragoş', 'Bogdan', 'Iuga', 'Costea', 'Ştefan', 'Petru',
+            'Roman', 'Alexandru', 'Iancu', 'Mihnea', 'Laiotă', 'Vlaicu', 'Negru', 'Stoica',
+            'Oprea', 'Dragomir', 'Stan', 'Dumitru', 'Andrei', 'Toma', 'Lupu', 'Ursu',
+            'Coman', 'Balc', 'Drag', 'Tihomir', 'Nan'
         )
         FemaleNames = @(
             'Ana', 'Maria', 'Elena', 'Ioana', 'Despina', 'Stana', 'Rada', 'Neaga',
@@ -74,9 +80,14 @@
             'Voica', 'Stanca', 'Caplea', 'Anastasia', 'Irina', 'Teodora', 'Margareta', 'Florica',
             'Dobra', 'Neacşa', 'Floarea', 'Eufrosina', 'Vişa', 'Sora', 'Muşa', 'Zamfira'
         )
+        # Names for clans the game creates later: the dynasties of later
+        # centuries, "-eşti" patronymics built on the lords of the 1247 Diploma
+        # and of 1279 (Bărbat), and names for the people of a land (Haţegani =
+        # the people of Haţeg).
         ClanNames = @(
             'Basarab', 'Dăneşti', 'Drăculeşti', 'Muşatini', 'Craioveşti', 'Bogdăneşti',
-            'Lupeşti', 'Bărbăteşti'
+            'Lupeşti', 'Bărbăteşti', 'Fărcăşeşti', 'Litoveşti', 'Seneslăveşti', 'Ioneşti',
+            'Haţegani', 'Argeşeni', 'Amlăşeni', 'Bârseni', 'Jieni', 'Lotreni'
         )
     }
 
@@ -287,7 +298,180 @@
     RenamedLords = @{
         lord_bulgaria_3c = 'Ioan, Kenez of South Oltenia'   # was "Johannes" (Latin form in the 1247 Diploma)
         lord_bulgaria_3f = 'Eufrosina'                      # was "Eufrosynia"
+        lord_bulgaria_3g = 'Bărbat, Brother of Litovoi'     # was a second "Voivod of North Oltenia"
     }
+
+    # The eight nobles wear the Vlach noble rosters (vlach_lords.xslt).
+    FemaleLords = @('lord_bulgaria_3b', 'lord_bulgaria_3f', 'lord_bulgaria_3h')
+
+    # -------------------------------------------------------------------------
+    # The four Vlach polities of the 1247 Diploma of the Knights Hospitaller
+    # (v1.3.0). AD1259 puts all eight Vlach nobles in one clan; the Diploma
+    # names four separate lords: the voivodes Seneslau (east of the Olt) and
+    # Litovoi ("terra Lytua", north Oltenia; Haţeg, named beside it, keeps its
+    # revenues for the king) and the kenezes Ioan and Farcaş. Bărbat is the
+    # brother of a Litovoi who fell fighting Hungary around 1277-1280 (perhaps
+    # not the same man as in 1247). All four clans stay vassals of
+    # Bulgaria, as before; no settlement changes hands.
+    #   Banner  : the AD1259 Vlach banner, recoloured (palette id replaces 145).
+    #   Members : heroes moved into the clan by vlach_heroes.xslt.
+    # clan_bulgaria_3 itself is kept (renamed) so AD1259's references stay valid.
+    # -------------------------------------------------------------------------
+    Clans = @(
+        @{ Id = 'clan_bulgaria_3'; Name = 'Seneslau'; Members = @('lord_bulgaria_3a', 'lord_bulgaria_3b'); Home = 'town_giurgiu' }
+        @{ Id = 'vlach_clan_litovoi'; Name = 'Litovoi'; Tier = 3; Owner = 'lord_bulgaria_3e'; BannerColor = '141'; Home = 'town_pitesti'
+           Members = @('lord_bulgaria_3e', 'lord_bulgaria_3f', 'lord_bulgaria_3g', 'lord_bulgaria_3h') }
+        @{ Id = 'vlach_clan_ioan'; Name = 'Ioan'; Tier = 2; Owner = 'lord_bulgaria_3c'; BannerColor = '129'; Home = 'town_pitesti'
+           Members = @('lord_bulgaria_3c') }
+        @{ Id = 'vlach_clan_farcas'; Name = 'Farcaş'; Tier = 2; Owner = 'lord_bulgaria_3d'; BannerColor = '124'; Home = 'town_pitesti'
+           Members = @('lord_bulgaria_3d') }
+    )
+
+    # Wives and children for the kenezes Ioan and Farcaş (v1.3.0), so that their
+    # one-man clans have heirs and keep growing in game (married lords have
+    # children). The 1247 Diploma names only the kenezes: these are invented.
+    #   Face: AD1259 face keys with a few facial-feature bytes changed (AD1259
+    #         itself reuses keys, e.g. all three Vlach ladies share one).
+    #   Gear: the Vlach noble rosters. Heroes go into vlach_generated_heroes.xml;
+    #         the kenezes' own hero entries get the spouse in vlach_heroes.xslt.
+    NewNobles = @(
+        @{ Id = 'vlach_lord_ioan_wife'; Name = 'Velica'; Female = $true; Age = 26; Voice = 'softspoken'; Skills = 'spc_healer_scholar_skills'
+           Clan = 'vlach_clan_ioan'; Spouse = 'lord_bulgaria_3c'; Traits = @{ Mercy = 1; Generosity = 1 }
+           Face = '000500000000100FA9B3315A688A88BBA32E8662B7A0967774414A498C8336860089760308A7B7A500000000000000000000000000000000000000004B0C2003' }
+        @{ Id = 'vlach_lord_ioan_son'; Name = 'Stan'; Female = $false; Age = 6; Voice = 'curt'; Skills = 'spc_quartermaster_skills'
+           Clan = 'vlach_clan_ioan'; Father = 'lord_bulgaria_3c'; Mother = 'vlach_lord_ioan_wife'; Traits = @{}
+           Face = '00000000000010019E7A4B54B33EECBAA35E863895A0967774414A498C8336860077760307A7B7A500000000000000000000000000000000000000003CFC2003' }
+        @{ Id = 'vlach_lord_farcas_wife'; Name = 'Neaga'; Female = $true; Age = 20; Voice = 'earnest'; Skills = 'spc_tactician_skills'
+           Clan = 'vlach_clan_farcas'; Spouse = 'lord_bulgaria_3d'; Traits = @{ Honor = 1; Calculating = 1 }
+           Face = '000500000000100F797E595A944A887BA35EBE6295A0707774414A498C8336860089760308A7B7A500000000000000000000000000000000000000004B0C2003' }
+        @{ Id = 'vlach_lord_farcas_daughter'; Name = 'Rada'; Female = $true; Age = 2; Voice = 'earnest'; Skills = 'spc_tactician_skills'
+           Clan = 'vlach_clan_farcas'; Father = 'lord_bulgaria_3d'; Mother = 'vlach_lord_farcas_wife'; Traits = @{}
+           Face = '000000000000100179AD4B84913EB6BACB5E866295D0967774414A498C8336860077760307A7B7A500000000000000000000000000000000000000003CFC2003' }
+    )
+
+    # Village productions that did not exist there (vlach_settlements.xslt).
+    VillageTypes = @{
+        town_giurgiu_colentina  = 'fisherman'   # was olive_trees; the Colentina is a marshy river with ponds on the plain
+        town_mauricastro_orhei  = 'vineyard'    # was silk_plant; the Codri hills are old wine country
+    }
+
+    # -------------------------------------------------------------------------
+    # Noble gear (v1.3.0). AD1259 dresses the Vlach (and Bulgarian) nobles as
+    # Western crusaders: great helms, surcoats, heater shields; the cloned
+    # culture templates even hold kilts and tartan dresses. Vlach boyars of the
+    # 13th century probably fought as eastern heavy cavalry, as in Bulgaria and
+    # Rus: mail and lamellar, Rus and Byzantine helmets, kite shields, lance,
+    # sabre or sword, mace (no direct evidence survives). At court: Byzantine-
+    # style long robes (compare the Boyana portraits of 1259), fur caps, cloaks;
+    # noblewomen in long dresses with a veil or head scarf.
+    # -------------------------------------------------------------------------
+    NobleSets = @{
+        lord_battle = @(
+            @{ Item0 = 'khuzait_lance_3_t5'; Item1 = 'stronger_reinforced_kite_shield'; Item2 = 'sturgia_noble_sword_1_t5'; Item3 = 'vlandia_mace_3_t5'; Head = 'Rus_helm_noble_icon'; Cape = 'eastern_heavy_lamellar_shoulders'; Body = 'byz_noble_armor1'; Gloves = 'AR_empire_gloves_b'; Leg = 'eastern_splint_boots'; Horse = 'charger'; HorseHarness = 'steppe_half_barding' }
+            @{ Item0 = 'khuzait_lance_3_t5'; Item1 = 'heavy_horsemans_kite_shield'; Item2 = 'ridged_sabre_sword_t4'; Item3 = 'ad1259_1hd_mace'; Head = 'osp_bukvitza'; Cape = 'hmj_battanian_shoulders_a'; Body = 'ao_imperial_southern_scale_armor_over_mail'; Gloves = 'hmj_plated_mail_mittens'; Leg = 'hmj_eastern_leather_boots'; Horse = 'noble_horse_imperial'; HorseHarness = 'AR_horse_armor_y3' }
+            @{ Item0 = 'empire_lance_2_t4'; Item1 = 'fortified_kite_shield'; Item2 = 'khuzait_noble_sword_1_t5'; Item3 = 'empire_mace_5_t5'; Head = 'byz_noblekettle_1'; Cape = 'AR_fur_cape_a'; Body = 'byz_lam_1'; Gloves = 'mail_mitten'; Leg = 'eastern_splint_boots'; Horse = 't3_empire_horse'; HorseHarness = 'steppe_half_barding' }
+        )
+        lord_civilian = @(
+            @{ Item0 = 'sturgia_noble_sword_1_t5'; Head = 'AR_roman_hat_b2'; Cape = 'AR_fur_cape_a'; Body = 'decorated_short_tunic'; Leg = 'leather_cavalier_boots' }
+            @{ Item0 = 'khuzait_noble_sword_1_t5'; Head = 'AR_roman_hat_b'; Body = 'khuzait_civil_coat_b'; Leg = 'fine_town_boots' }
+            @{ Item0 = 'ridged_sabre_sword_t4'; Head = 'nordic_fur_cap'; Body = 'AR_empire_armor_t'; Leg = 'fine_town_boots' }
+        )
+        lady_civilian = @(
+            @{ Head = 'headscarf_c'; Body = 'AR_noble_dress_a'; Leg = 'fine_town_boots' }
+            @{ Head = 'womens_headwrap_b'; Body = 'empire_dress'; Leg = 'ladys_shoe' }
+            @{ Head = 'headscarf'; Cape = 'AR_fur_cape_e'; Body = 'AR_noble_dress_a2'; Leg = 'fine_town_boots' }
+        )
+        ruler_battle = @(
+            @{ Item0 = 'khuzait_lance_3_t5'; Item1 = 'stronger_reinforced_kite_shield'; Item2 = 'AR_empire_royal_sword_1_t6'; Item3 = 'vlandia_mace_3_t5'; Head = 'Rus_helm_noble_icon'; Cape = 'eastern_heavy_lamellar_shoulders'; Body = 'byz_noble_armor1'; Gloves = 'hmj_plated_mail_mittens'; Leg = 'eastern_splint_boots'; Horse = 'charger'; HorseHarness = 'AR_horse_armor_y3' }
+        )
+        ruler_civilian = @(
+            @{ Item0 = 'AR_empire_royal_sword_1_t6'; Head = 'AR_roman_hat_a'; Cape = 'AR_fur_cape_a'; Body = 'AR_empire_armor_t'; Leg = 'fine_town_boots' }
+        )
+        ruler_lady_civilian = @(
+            @{ Head = 'tiara_x'; Cape = 'AR_fur_cape_e'; Body = 'AR_noble_dress_a'; Leg = 'fine_town_boots' }
+        )
+    }
+    # Rosters of our own for the eight named nobles (set kind = civilian or not).
+    NobleRosters = @(
+        @{ Id = 'vlach_lord_combat';    Sets = 'lord_battle' }
+        @{ Id = 'vlach_lord_noncombat'; Sets = 'lord_civilian'; Civilian = $true }
+        @{ Id = 'vlach_noble_lady';     Sets = 'lady_civilian'; Civilian = $true }
+    )
+    # Cloned culture templates (lords and children created during the game,
+    # a Vlach kingdom's ruler) whose gear is replaced; their flags are kept.
+    RosterOverrides = @{
+        vlach_bat_template_heavy         = 'lord_battle'
+        vlach_bat_template_medium        = 'lord_battle'
+        vlach_bat_template_flamboyant    = 'lord_battle'
+        vlach_bat_template_stoic         = 'lord_battle'
+        vlach_bat_template_southfrontier = 'lord_battle'
+        vlach_bat_template_northfrontier = 'lord_battle'
+        vlach_bat_template_lady          = 'lord_battle'
+        vlach_civ_template_default       = 'lord_civilian'
+        vlach_civ_template_stoic         = 'lord_civilian'
+        vlach_civ_template_flamboyant    = 'lord_civilian'
+        vlach_civ_template_heavy         = 'lord_civilian'
+        vlach_civ_template_southfrontier = 'lord_civilian'
+        vlach_civ_template_northfrontier = 'lord_civilian'
+        vlach_civ_template_lady_normal   = 'lady_civilian'
+        vlach_noncom_template_default    = 'lady_civilian'
+        vlach_noncom_template_flamboyant = 'lady_civilian'
+        vlach_noncom_template_stoic      = 'lady_civilian'
+        vlach_noncom_template_southfrontier = 'lady_civilian'
+        vlach_noncom_template_northfrontier = 'lady_civilian'
+        vlach_king_template_bat_m        = 'ruler_battle'
+        vlach_king_template_bat_f        = 'ruler_battle'
+        vlach_king_template_civ_m        = 'ruler_civilian'
+        vlach_king_template_civ_f        = 'ruler_lady_civilian'
+    }
+
+    # -------------------------------------------------------------------------
+    # Companions (v1.3.0): six Vlach wanderers. They appear in taverns of
+    # Vlach towns. Backstories are in Module/ModuleData/vlach_wanderer_strings.xml
+    # (string ids <part>.<Id>). Name: {FIRSTNAME} is drawn from the culture's
+    # name lists. Skills become a SkillSet <Id>_skills.
+    # -------------------------------------------------------------------------
+    Wanderers = @(
+        # Carpathian shepherd archer: transhumance between the mountains and the Danube.
+        @{ Id = 'spc_wanderer_vlach_0'; Name = '{FIRSTNAME} the Shepherd'; Female = $false; Age = 34; Voice = 'curt'; Face = 'BodyProperty.villager_bulgaria'; Group = 'Ranged'
+           Traits = @{ Mercy = 1; Calculating = 1 }
+           Skills = @{ Athletics = 110; Riding = 30; OneHanded = 60; TwoHanded = 40; Polearm = 40; Bow = 150; Throwing = 60; Scouting = 130; Medicine = 40 }
+           Battle = @{ Item0 = 'mountain_hunting_bow'; Item1 = 'barbed_arrows'; Item2 = 'barbed_arrows'; Item3 = 'sturgia_axe_3_t3'; Head = 'northern_fur_cap'; Cape = 'TV_wolf_pelt_d'; Body = 'fur_trimmed_tunic'; Leg = 'wrapped_shoes' }
+           Civilian = @{ Item0 = 'peasant_hatchet_1_t1'; Head = 'northern_fur_cap'; Cape = 'battania_civil_cape'; Body = 'long_woolen_tunic'; Leg = 'wrapped_shoes' } }
+        # Cuman-Vlach rider: the steppe beyond the Milcov, the Cuman bishopric, 1241.
+        @{ Id = 'spc_wanderer_vlach_1'; Name = '{FIRSTNAME} Coman'; Female = $false; Age = 27; Voice = 'ironic'; Face = 'BodyProperty.fighter_bulgaria'; Group = 'HorseArcher'
+           Traits = @{ Valor = 1; Honor = -1 }
+           Skills = @{ Athletics = 50; Riding = 150; OneHanded = 90; TwoHanded = 20; Polearm = 70; Bow = 130; Throwing = 40; Scouting = 80; Tactics = 60; Roguery = 40 }
+           Battle = @{ Item0 = 'composite_steppe_bow'; Item1 = 'steppe_arrows'; Item2 = 'steppe_arrows'; Item3 = 'simple_sabre_sword_t2'; Head = 'upturned_fur_cap'; Body = 'fur_waistcoat_over_tunic'; Leg = 'steppe_leather_boots'; Horse = 'khuzait_horse'; HorseHarness = 'steppe_fur_harness' }
+           Civilian = @{ Item0 = 'simple_sabre_sword_t2'; Head = 'fur_hat'; Body = 'fur_trimmed_tunic'; Leg = 'steppe_leather_boots' } }
+        # Orthodox monk and scribe (grămătic): Slavonic letters, Roman speech.
+        @{ Id = 'spc_wanderer_vlach_2'; Name = '{FIRSTNAME} the Grămătic'; Female = $false; Age = 41; Voice = 'softspoken'; Face = 'BodyProperty.townsman_bulgaria'; Group = 'Infantry'
+           Traits = @{ Mercy = 2; Generosity = 1 }
+           Skills = @{ Athletics = 40; Riding = 40; OneHanded = 40; Polearm = 30; Medicine = 140; Steward = 90; Charm = 70; Engineering = 50 }
+           Battle = @{ Item0 = 'ad1259_1hd_mace'; Item1 = 'old_horsemans_kite_shield'; Body = 'AR_monk_robe_b'; Leg = 'wrapped_shoes' }
+           Civilian = @{ Body = 'AR_monk_robe_b'; Leg = 'wrapped_shoes' } }
+        # Kenez's daughter: her father's kenezate was given to the Hospitallers in 1247.
+        @{ Id = 'spc_wanderer_vlach_3'; Name = '{FIRSTNAME} Cneajna'; Female = $true; Age = 23; Voice = 'earnest'; Face = 'BodyProperty.townswoman_bulgaria'; Group = 'Cavalry'
+           Traits = @{ Honor = 1; Valor = 1 }
+           Skills = @{ Athletics = 50; Riding = 120; OneHanded = 110; Polearm = 90; Bow = 40; Leadership = 110; Tactics = 80; Steward = 70; Charm = 60 }
+           Battle = @{ Item0 = 'eastern_spear_2_t3'; Item1 = 'old_horsemans_kite_shield'; Item2 = 'sturgia_sword_2_t3'; Head = 'nasal_helmet'; Cape = 'AR_fur_cape_e'; Body = 'mail_shirt'; Gloves = 'leather_gloves'; Leg = 'leather_cavalier_boots'; Horse = 't2_empire_horse'; HorseHarness = 'northern_noble_harness' }
+           Civilian = @{ Item0 = 'sturgia_sword_2_t3'; Head = 'headscarf_c'; Body = 'AR_noble_dress_a2'; Leg = 'fine_town_boots' } }
+        # Roman-inspired: a Vlach who fought for the Latin emperor in Constantinople
+        # and found that Italians understood his speech.
+        @{ Id = 'spc_wanderer_vlach_4'; Name = '{FIRSTNAME} the Roman'; Female = $false; Age = 38; Voice = 'earnest'; Face = 'BodyProperty.fighter_bulgaria_veteran'; Group = 'Infantry'
+           Traits = @{ Honor = 1; Calculating = 1 }
+           Skills = @{ Athletics = 100; Riding = 60; OneHanded = 140; TwoHanded = 40; Polearm = 120; Bow = 20; Throwing = 90; Tactics = 110; Leadership = 80; Engineering = 60 }
+           Battle = @{ Item0 = 'eastern_spear_4_t4'; Item1 = 'AR_shield_infantry_b'; Item2 = 'AR_empire_sword_5_t4'; Item3 = 'western_javelin_3_t4'; Head = 'byz_nasal_1'; Cape = 'a_empire_plated_shoulder_a'; Body = 'byz_mail_1'; Gloves = 'leather_gloves'; Leg = 'eastern_leather_boots' }
+           Civilian = @{ Item0 = 'AR_empire_sword_5_t4'; Head = 'AR_roman_hat_d'; Body = 'footmans_tunic'; Leg = 'eastern_leather_boots' } }
+        # Dacian-inspired: a highlander from Grădişte on the Roman ruins, who knows
+        # the Dacian fortresses in the mountains to the north-east,
+        # with a curved blade copied from one his grandfather dug up there.
+        @{ Id = 'spc_wanderer_vlach_5'; Name = '{FIRSTNAME} of Grădişte'; Female = $false; Age = 30; Voice = 'curt'; Face = 'BodyProperty.villager_bulgaria'; Group = 'Infantry'
+           Traits = @{ Valor = 2; Calculating = -1 }
+           Skills = @{ Athletics = 140; Riding = 20; OneHanded = 80; TwoHanded = 150; Polearm = 50; Bow = 60; Throwing = 90; Scouting = 90; Roguery = 50 }
+           Battle = @{ Item0 = 'battania_2hsword_6'; Item1 = 'eastern_javelin_2_t3'; Item2 = 'hooked_cleaver'; Head = 'northern_fur_cap'; Cape = 'TV_wolf_pelt_d'; Body = 'sleeveless_fur_coat'; Gloves = 'leather_gloves'; Leg = 'wrapped_shoes' }
+           Civilian = @{ Item0 = 'hooked_cleaver'; Head = 'northern_fur_cap'; Body = 'fur_trimmed_tunic'; Leg = 'wrapped_shoes' } }
+    )
     VlachSettlements = @(
         # Towns north of the Danube held by Bulgaria
         'town_bacau', 'town_giurgiu', 'town_pitesti', 'town_balti', 'town_kellia', 'town_mauricastro'

@@ -2,7 +2,7 @@
 <Module>
 	<Name value="AD1259 - Vlach Culture"/>
 	<Id value="AD1259_Vlach"/>
-	<Version value="v1.2.0"/>
+	<Version value="v1.3.0"/>
 	<DefaultModule value="false"/>
 	<ModuleCategory value="Singleplayer"/>
 	<Official value="false"/>
@@ -48,6 +48,13 @@
 				<GameType value="CustomGame"/>
 			</IncludedGameTypes>
 		</XmlNode>
+		<XmlNode>
+			<XmlName id="GameText" path="vlach_wanderer_strings"/>
+			<IncludedGameTypes>
+				<GameType value="Campaign"/>
+				<GameType value="CustomGame"/>
+			</IncludedGameTypes>
+		</XmlNode>
 
 		<!-- Troops, NPC templates, equipment and parties -->
 		<XmlNode>
@@ -86,6 +93,43 @@
 			</IncludedGameTypes>
 		</XmlNode>
 
+		<!-- Companions, the Vlach clans and the kenezes' families -->
+		<XmlNode>
+			<XmlName id="SkillSets" path="vlach_generated_skills"/>
+			<IncludedGameTypes>
+				<GameType value="Campaign"/>
+				<GameType value="CustomGame"/>
+			</IncludedGameTypes>
+		</XmlNode>
+		<XmlNode>
+			<XmlName id="NPCCharacters" path="vlach_generated_wanderers"/>
+			<IncludedGameTypes>
+				<GameType value="Campaign"/>
+				<GameType value="CustomGame"/>
+			</IncludedGameTypes>
+		</XmlNode>
+		<XmlNode>
+			<XmlName id="Factions" path="vlach_generated_clans"/>
+			<IncludedGameTypes>
+				<GameType value="Campaign"/>
+				<GameType value="CustomGame"/>
+			</IncludedGameTypes>
+		</XmlNode>
+		<XmlNode>
+			<XmlName id="NPCCharacters" path="vlach_generated_nobles"/>
+			<IncludedGameTypes>
+				<GameType value="Campaign"/>
+				<GameType value="CustomGame"/>
+			</IncludedGameTypes>
+		</XmlNode>
+		<XmlNode>
+			<XmlName id="Heroes" path="vlach_generated_heroes"/>
+			<IncludedGameTypes>
+				<GameType value="Campaign"/>
+				<GameType value="CustomGame"/>
+			</IncludedGameTypes>
+		</XmlNode>
+
 		<!-- Patches of AD1259 data (empty .xml + .xslt pairs) -->
 		<XmlNode>
 			<XmlName id="NPCCharacters" path="vlach_lords"/>
@@ -96,6 +140,13 @@
 		</XmlNode>
 		<XmlNode>
 			<XmlName id="Factions" path="vlach_clans"/>
+			<IncludedGameTypes>
+				<GameType value="Campaign"/>
+				<GameType value="CustomGame"/>
+			</IncludedGameTypes>
+		</XmlNode>
+		<XmlNode>
+			<XmlName id="Heroes" path="vlach_heroes"/>
 			<IncludedGameTypes>
 				<GameType value="Campaign"/>
 				<GameType value="CustomGame"/>

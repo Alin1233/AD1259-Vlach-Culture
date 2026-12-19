@@ -29,40 +29,45 @@
 			<name name="{=ad1259vlach_m_03}Bărbat" />
 			<name name="{=ad1259vlach_m_04}Farcaş" />
 			<name name="{=ad1259vlach_m_05}Ioan" />
-			<name name="{=ad1259vlach_m_06}Mircea" />
-			<name name="{=ad1259vlach_m_07}Radu" />
-			<name name="{=ad1259vlach_m_08}Vlad" />
-			<name name="{=ad1259vlach_m_09}Dan" />
-			<name name="{=ad1259vlach_m_10}Mihail" />
-			<name name="{=ad1259vlach_m_11}Neagu" />
-			<name name="{=ad1259vlach_m_12}Stanciu" />
-			<name name="{=ad1259vlach_m_13}Dragoş" />
-			<name name="{=ad1259vlach_m_14}Bogdan" />
-			<name name="{=ad1259vlach_m_15}Iuga" />
-			<name name="{=ad1259vlach_m_16}Costea" />
-			<name name="{=ad1259vlach_m_17}Stefan" />
-			<name name="{=ad1259vlach_m_18}Petru" />
-			<name name="{=ad1259vlach_m_19}Roman" />
-			<name name="{=ad1259vlach_m_20}Alexandru" />
-			<name name="{=ad1259vlach_m_21}Iancu" />
-			<name name="{=ad1259vlach_m_22}Mihnea" />
-			<name name="{=ad1259vlach_m_23}Laiotă" />
-			<name name="{=ad1259vlach_m_24}Vlaicu" />
-			<name name="{=ad1259vlach_m_25}Negru" />
-			<name name="{=ad1259vlach_m_26}Stoica" />
-			<name name="{=ad1259vlach_m_27}Oprea" />
-			<name name="{=ad1259vlach_m_28}Dragomir" />
-			<name name="{=ad1259vlach_m_29}Stan" />
-			<name name="{=ad1259vlach_m_30}Dumitru" />
-			<name name="{=ad1259vlach_m_31}Andrei" />
-			<name name="{=ad1259vlach_m_32}Toma" />
-			<name name="{=ad1259vlach_m_33}Lupu" />
-			<name name="{=ad1259vlach_m_34}Ursu" />
-			<name name="{=ad1259vlach_m_35}Coman" />
-			<name name="{=ad1259vlach_m_36}Balc" />
-			<name name="{=ad1259vlach_m_37}Drag" />
-			<name name="{=ad1259vlach_m_38}Tihomir" />
-			<name name="{=ad1259vlach_m_39}Nan" />
+			<name name="{=ad1259vlach_m_06}Gelu" />
+			<name name="{=ad1259vlach_m_07}Asan" />
+			<name name="{=ad1259vlach_m_08}Ioniţă" />
+			<name name="{=ad1259vlach_m_09}Dobromir" />
+			<name name="{=ad1259vlach_m_10}Ivanco" />
+			<name name="{=ad1259vlach_m_11}Mircea" />
+			<name name="{=ad1259vlach_m_12}Radu" />
+			<name name="{=ad1259vlach_m_13}Vlad" />
+			<name name="{=ad1259vlach_m_14}Dan" />
+			<name name="{=ad1259vlach_m_15}Mihail" />
+			<name name="{=ad1259vlach_m_16}Neagu" />
+			<name name="{=ad1259vlach_m_17}Stanciu" />
+			<name name="{=ad1259vlach_m_18}Dragoş" />
+			<name name="{=ad1259vlach_m_19}Bogdan" />
+			<name name="{=ad1259vlach_m_20}Iuga" />
+			<name name="{=ad1259vlach_m_21}Costea" />
+			<name name="{=ad1259vlach_m_22}Ştefan" />
+			<name name="{=ad1259vlach_m_23}Petru" />
+			<name name="{=ad1259vlach_m_24}Roman" />
+			<name name="{=ad1259vlach_m_25}Alexandru" />
+			<name name="{=ad1259vlach_m_26}Iancu" />
+			<name name="{=ad1259vlach_m_27}Mihnea" />
+			<name name="{=ad1259vlach_m_28}Laiotă" />
+			<name name="{=ad1259vlach_m_29}Vlaicu" />
+			<name name="{=ad1259vlach_m_30}Negru" />
+			<name name="{=ad1259vlach_m_31}Stoica" />
+			<name name="{=ad1259vlach_m_32}Oprea" />
+			<name name="{=ad1259vlach_m_33}Dragomir" />
+			<name name="{=ad1259vlach_m_34}Stan" />
+			<name name="{=ad1259vlach_m_35}Dumitru" />
+			<name name="{=ad1259vlach_m_36}Andrei" />
+			<name name="{=ad1259vlach_m_37}Toma" />
+			<name name="{=ad1259vlach_m_38}Lupu" />
+			<name name="{=ad1259vlach_m_39}Ursu" />
+			<name name="{=ad1259vlach_m_40}Coman" />
+			<name name="{=ad1259vlach_m_41}Balc" />
+			<name name="{=ad1259vlach_m_42}Drag" />
+			<name name="{=ad1259vlach_m_43}Tihomir" />
+			<name name="{=ad1259vlach_m_44}Nan" />
 		</male_names>
 		<female_names>
 			<name name="{=ad1259vlach_f_00}Ana" />
@@ -107,6 +112,16 @@
 			<name name="{=ad1259vlach_clan_05}Bogdăneşti" />
 			<name name="{=ad1259vlach_clan_06}Lupeşti" />
 			<name name="{=ad1259vlach_clan_07}Bărbăteşti" />
+			<name name="{=ad1259vlach_clan_08}Fărcăşeşti" />
+			<name name="{=ad1259vlach_clan_09}Litoveşti" />
+			<name name="{=ad1259vlach_clan_10}Seneslăveşti" />
+			<name name="{=ad1259vlach_clan_11}Ioneşti" />
+			<name name="{=ad1259vlach_clan_12}Haţegani" />
+			<name name="{=ad1259vlach_clan_13}Argeşeni" />
+			<name name="{=ad1259vlach_clan_14}Amlăşeni" />
+			<name name="{=ad1259vlach_clan_15}Bârseni" />
+			<name name="{=ad1259vlach_clan_16}Jieni" />
+			<name name="{=ad1259vlach_clan_17}Lotreni" />
 		</clan_names>
 		<cultural_feats>
 			<feat id="battanian_forest_speed" />

@@ -5,7 +5,8 @@
 	previously loaded modules (Native ... AD1259), then merges the .xml file with the same
 	name (vlach_settlements.xml, intentionally empty). AD1259's files are never modified.
 
-	Effect: the settlements below get the Vlach culture. Owners, buildings and everything
+	Effect: the settlements below get the Vlach culture, and two villages get a production
+	that fits the place (see the end of the file). Owners, buildings and everything
 	else stay as AD1259 defines them. A settlement's culture decides which notables spawn
 	there (Vlach templates and Romanian names) and which troops its volunteers offer.
 
@@ -38,5 +39,16 @@
 		or @id='castle_kronstadt_prazsmar'
 		]/@culture">
 		<xsl:attribute name="culture">Culture.vlach</xsl:attribute>
+	</xsl:template>
+
+	<!-- Village productions AD1259 gives to places where they did not exist:
+	     olive groves at Colentina (a marshy river with ponds on the Wallachian plain: fishing instead)
+	     and silk at Orhei (the Codri hills, old wine country: vineyards instead). -->
+	<xsl:template match="Settlement[@id='town_giurgiu_colentina']/Components/Village/@village_type">
+		<xsl:attribute name="village_type">VillageType.fisherman</xsl:attribute>
+	</xsl:template>
+
+	<xsl:template match="Settlement[@id='town_mauricastro_orhei']/Components/Village/@village_type">
+		<xsl:attribute name="village_type">VillageType.vineyard</xsl:attribute>
 	</xsl:template>
 </xsl:stylesheet>

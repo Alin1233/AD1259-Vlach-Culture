@@ -9,8 +9,9 @@ AD1259 v1.5.7 and Bannerlord v1.5.7 (first written for AD1259 v1.4.6 on v1.4.8; 
    Uninstalling the submod restores AD1259 exactly.
 2. **Data over code.** Culture, troops, texts, templates and map changes are module XML. The DLL
    only does what data cannot do.
-3. **Patch, do not copy.** Changes to AD1259 objects (settlements, the clan, nobles) are
-   XSLT patches that touch single attributes, not copies of AD1259 files.
+3. **Patch, do not copy.** Changes to AD1259 objects (settlements, villages, the clan, nobles
+   and their heroes) are XSLT patches that touch single attributes or, for the nobles' gear,
+   the `<Equipments>` element. They are not copies of AD1259 files.
 4. **Generate what is mechanical.** The 228 culture-tagged templates are produced from Bulgaria's
    by a deterministic script, and the generated files are checked in and tested for being in
    sync with the config.
@@ -29,8 +30,8 @@ For each `XmlName id` (e.g. `Settlements`), the game walks the modules in load o
 AD1259 itself relies on this: its `settlements.xslt` removes every vanilla `Settlement` before
 its own `settlements.xml` adds the AD1259 map. Because the transform runs *before* the module's
 own file, an `.xslt` needs a (here empty) `.xml` partner to be triggered at all. That is why
-the submod ships `vlach_settlements.xml`, `vlach_clans.xml` and `vlach_lords.xml` with only a
-root element. The test suite (check 2) fails if an `.xslt` has no declared partner.
+the submod ships `vlach_settlements.xml`, `vlach_clans.xml`, `vlach_lords.xml` and
+`vlach_heroes.xml` with only a root element. The test suite (check 2) fails if an `.xslt` has no declared partner.
 
 Each patch is an identity transform plus templates for the attributes that change, for example:
 
@@ -125,11 +126,13 @@ could skip the penalty for the vlach/bulgaria pair. Alternatively, remove the fo
 - **AD1259 version.** Pinned to v1.5.7 (`DependentVersion`, generator check, DLL checks).
   After an AD1259 update, run `build.ps1 -Generate` and the tests. The tests compare the
   patches with the new data and report renamed or removed ids.
-- **Other submods** that change the same settlements, `clan_bulgaria_3` or the
-  `lord_bulgaria_3*` nobles: XSLT patches compose, so whichever loads later wins for the same
-  attribute.
-- **Translations.** New texts use localisation ids prefixed `ad1259vlach_`; the two renamed
-  nobles get new ids, so translation mods show the English names for those two.
+- **Other submods** that change the same settlements, `clan_bulgaria_3`, the
+  `lord_bulgaria_3*` nobles or their heroes: XSLT patches compose, so whichever loads later wins
+  for the same attribute. A submod that adds heroes to `clan_bulgaria_3` is not affected by the
+  clan split; only the six moved heroes change clan.
+- **Translations.** New texts use localisation ids prefixed `ad1259vlach_`; the three renamed
+  nobles and the renamed clan get new ids, so translation mods show the English names for
+  those.
 - **Saves.** The culture, troops and settlement cultures are part of the campaign. Start a new
   campaign; do not add or remove the module mid-campaign.
 

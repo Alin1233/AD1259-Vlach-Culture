@@ -7,17 +7,22 @@
 
       1. every module file is well-formed XML
       2. SubModule.xml declares every data file, the DLL and its entry type
-      3. the generated files are in sync with tools/vlach.config.psd1
+      3. the generated files are in sync with tools/vlach.config.psd1 (none stale; the
+         scripts are ASCII or UTF-8 with BOM)
       4. module XML validates against the game's own XSD schemas (XmlSchemas\)
       5. the XSLT patches, applied to AD1259's real data, change exactly the intended
-         settlements / clan / nobles and nothing else
+         settlements / villages / clan / nobles / heroes and nothing else; the new clans
+         are consistent (owners, spouses, kingdom)
       6. the settlement selection is complete (no Bulgarian village of a Vlach town missed)
-      7. every id referenced by the module exists in the modlist's data
-      8. the culture is complete (culture-keyed equipment twins, names, basic troops, glyphs)
+      7. every id referenced by the module (XML and XSLT) exists in the modlist's data; village
+         types, voices, troop groups, traits and banner colours are values the game uses
+      8. the culture is complete (culture-keyed equipment twins, names, basic troops, and
+         every letter exists in the game fonts)
       9. the troop tree is sane (reachable, levels rise, cavalry has horses)
      10. the DLL registers the culture inside the real AD1259.dll and copies the culture-art
          style on a real Gauntlet brush (run in a child process)
      11. the sources also compile with the .NET Framework compiler (C# 5)
+     12. the companions are complete (all backstory strings, sensible gear and skills)
 
     Exit code 0 when all checks pass, 1 otherwise.
 
@@ -175,7 +180,17 @@ Invoke-Check '3. Generated files are in sync with the config' {
             if (-not (Test-Path $mine)) { "missing in module: $($f.Name)"; continue }
             if ((Get-FileHash $f.FullName).Hash -ne (Get-FileHash $mine).Hash) { "$($f.Name) is out of date: run build.ps1 -Generate" }
         }
+        foreach ($f in Get-ChildItem $data -Filter 'vlach_generated_*.xml') {
+            if (-not (Test-Path (Join-Path $tmp $f.Name))) { "$($f.Name) is no longer generated: delete it" }
+        }
     } finally { if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp } }
+    # Windows PowerShell 5.1 reads a .ps1 without a BOM as ANSI, so a non-ASCII letter in a
+    # script would be garbled in the files it writes (and this check could not notice).
+    foreach ($f in @(Get-ChildItem (Join-Path $repo 'tools'), (Join-Path $repo 'tests') -Filter *.ps1) + (Get-Item (Join-Path $repo 'build.ps1'))) {
+        $bytes = [IO.File]::ReadAllBytes($f.FullName)
+        $bom = $bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF
+        if (-not $bom -and ($bytes | Where-Object { $_ -gt 127 } | Select-Object -First 1)) { "$($f.Name) has non-ASCII text but no UTF-8 BOM" }
+    }
 }
 
 # ---------------------------------------------------------------------------------
@@ -205,6 +220,21 @@ Invoke-Check '5a. Settlement patch changes exactly the listed settlements' {
     if ($diff) { "XSLT and config disagree: " + (($diff | ForEach-Object { "$($_.SideIndicator)$($_.InputObject)" }) -join ' ') }
     $before = Read-XmlFile (Join-Path $adData 'settlements.xml')
     $after = Invoke-Xslt (Join-Path $data 'vlach_settlements.xslt') $before
+    # Village productions: check them, then copy them into $before so that the
+    # comparison below only looks at the culture.
+    foreach ($vid in $cfg.VillageTypes.Keys) {
+        if (@($cfg.VlachSettlements) -notcontains $vid) { "$vid gets a new production but is not a Vlach settlement" }
+        $want = "VillageType.$($cfg.VillageTypes[$vid])"
+        $b = $before.SelectSingleNode("/Settlements/Settlement[@id='$vid']/Components/Village")
+        $a = $after.SelectSingleNode("/Settlements/Settlement[@id='$vid']/Components/Village")
+        if (-not $b) { "$vid has no village component"; continue }
+        if ($b.GetAttribute('village_type') -eq $want) { "$vid already produces $want (test would prove nothing)" }
+        if ($a.GetAttribute('village_type') -ne $want) { "$vid produces $($a.GetAttribute('village_type')), expected $want" }
+        $b.SetAttribute('village_type', $want)
+    }
+    $xsltText = [IO.File]::ReadAllText((Join-Path $data 'vlach_settlements.xslt'))
+    $patchedVillages = @([regex]::Matches($xsltText, "@id='([^']+)'\]/Components/Village") | ForEach-Object { $_.Groups[1].Value })
+    if (Compare-Object ($patchedVillages | Sort-Object) (@($cfg.VillageTypes.Keys) | Sort-Object)) { "village productions in the XSLT and VillageTypes in the config differ" }
     $expected = @{}
     foreach ($id in $cfg.VlachSettlements) { $expected[$id] = @{ culture = 'Culture.vlach' } }
     Compare-Patched $before $after '/Settlements/Settlement' $expected
@@ -213,12 +243,16 @@ Invoke-Check '5a. Settlement patch changes exactly the listed settlements' {
 Invoke-Check '5b. Clan patch changes only the Vlach clan, which stays in Bulgaria' {
     $before = Merge-Folder (Join-Path $adData 'spclans') 'Factions' 'Faction'
     $after = Invoke-Xslt (Join-Path $data 'vlach_clans.xslt') $before
-    Compare-Patched $before $after '/Factions/Faction' @{ $cfg.VlachClan = @{ culture = 'Culture.vlach' } }
+    $main = @($cfg.Clans | Where-Object { $_.Id -eq $cfg.VlachClan })
+    if ($main.Count -ne 1) { "Clans in the config must contain $($cfg.VlachClan) once"; return }
+    Compare-Patched $before $after '/Factions/Faction' @{ $cfg.VlachClan = @{
+        culture = 'Culture.vlach'; name = "{=ad1259vlach_$($cfg.VlachClan)}$($main[0].Name)"
+        initial_home_settlement = "Settlement.$($main[0].Home)" } }
     $clan = $after.SelectSingleNode("/Factions/Faction[@id='$($cfg.VlachClan)']")
     if ($clan -and $clan.GetAttribute('super_faction') -ne 'Kingdom.bulgaria') { 'the clan left the Kingdom of Bulgaria' }
 }
 
-Invoke-Check '5c. Noble patch changes only the eight Vlach nobles (culture + two names)' {
+Invoke-Check '5c. Noble patch changes only the eight Vlach nobles (culture, gear, three names)' {
     $before = Merge-Folder (Join-Path $adData 'lords_main') 'NPCCharacters' 'NPCCharacter'
     $after = Invoke-Xslt (Join-Path $data 'vlach_lords.xslt') $before
     $expected = @{}
@@ -227,10 +261,102 @@ Invoke-Check '5c. Noble patch changes only the eight Vlach nobles (culture + two
         if ($cfg.RenamedLords.ContainsKey($id)) { $values['name'] = "{=ad1259vlach_$id}$($cfg.RenamedLords[$id])" }
         $expected[$id] = $values
     }
+    # Gear: every Vlach noble wears the Vlach noble rosters. Check them, then copy the
+    # new <Equipments> into $before so that the comparison only looks at attributes.
+    foreach ($id in $cfg.VlachLords) {
+        $civ = if (@($cfg.FemaleLords) -contains $id) { 'vlach_noble_lady' } else { 'vlach_lord_noncombat' }
+        $a = $after.SelectSingleNode("/NPCCharacters/NPCCharacter[@id='$id']/Equipments")
+        $b = $before.SelectSingleNode("/NPCCharacters/NPCCharacter[@id='$id']/Equipments")
+        if (-not $a -or -not $b) { "$id has no Equipments"; continue }
+        $got = @($a.SelectNodes('EquipmentSet') | ForEach-Object { "$($_.GetAttribute('id'))|$($_.GetAttribute('equipmentType'))" }) -join ' '
+        if ($got -ne "vlach_lord_combat| $civ|Civilian") { "$id wears '$got'" }
+        [void]$b.ParentNode.ReplaceChild($before.ImportNode($a, $true), $b)
+    }
+    $female = @((Merge-Folder (Join-Path $adData 'lords_main') 'NPCCharacters' 'NPCCharacter').SelectNodes('/NPCCharacters/NPCCharacter[@is_female=''true'']') |
+        ForEach-Object { $_.GetAttribute('id') } | Where-Object { @($cfg.VlachLords) -contains $_ } | Sort-Object)
+    if (Compare-Object $female (@($cfg.FemaleLords) | Sort-Object)) { "FemaleLords in the config differ from AD1259: $($female -join ', ')" }
     Compare-Patched $before $after '/NPCCharacters/NPCCharacter' $expected
     $heroes = (Merge-Folder (Join-Path $adData 'heroes') 'Heroes' 'Hero').SelectNodes("/Heroes/Hero[@faction='Faction.$($cfg.VlachClan)']")
     $heroIds = @($heroes | ForEach-Object { $_.GetAttribute('id') } | Sort-Object)
     if (Compare-Object $heroIds (@($cfg.VlachLords) | Sort-Object)) { "config VlachLords differ from the clan's heroes in AD1259: $($heroIds -join ', ')" }
+}
+
+Invoke-Check '5d. Hero patch splits the Vlach nobles into the configured clans; new clans are consistent' {
+    $before = Merge-Folder (Join-Path $adData 'heroes') 'Heroes' 'Hero'
+    $after = Invoke-Xslt (Join-Path $data 'vlach_heroes.xslt') $before
+    $expected = @{}; $clanOf = @{}
+    foreach ($cl in $cfg.Clans) {
+        foreach ($m in $cl.Members) {
+            if ($clanOf.ContainsKey($m)) { "$m is in two clans" }
+            $clanOf[$m] = $cl.Id
+            if ($cl.Id -ne $cfg.VlachClan) { $expected[$m] = @{ faction = "Faction.$($cl.Id)" } }
+        }
+    }
+    if (Compare-Object (@($clanOf.Keys) | Sort-Object) (@($cfg.VlachLords) | Sort-Object)) { 'the clans in the config do not cover exactly the Vlach nobles' }
+    # New nobles (wives, children): AD1259 heroes they marry get the spouse attribute.
+    # Age and sex come from the character data (AD1259's and the generated file), not the config.
+    $ages = @{}; $female = @{}
+    $people = @((Merge-Folder (Join-Path $adData 'lords_main') 'NPCCharacters' 'NPCCharacter').SelectNodes('/NPCCharacters/NPCCharacter')) +
+              @((Read-XmlFile (Join-Path $data 'vlach_generated_nobles.xml')).SelectNodes('/NPCCharacters/NPCCharacter'))
+    foreach ($n in $people) { $ages[$n.GetAttribute('id')] = [int]$n.GetAttribute('age'); $female[$n.GetAttribute('id')] = $n.GetAttribute('is_female') -eq 'true' }
+    foreach ($nb in $cfg.NewNobles) {
+        if (-not $ages.ContainsKey($nb.Id)) { "new noble $($nb.Id) has no NPCCharacter" }
+        $clanOf[$nb.Id] = $nb.Clan
+        $sp = Get-Opt $nb 'Spouse'
+        if ($sp) {
+            if (-not $expected.ContainsKey($sp)) { $expected[$sp] = @{} }
+            $expected[$sp]['spouse'] = "Hero.$($nb.Id)"
+        }
+    }
+    Compare-Patched $before $after '/Heroes/Hero' $expected
+    # Family consistency over AD1259's patched heroes and the generated ones.
+    $all = @{}
+    foreach ($h in $after.SelectNodes('/Heroes/Hero')) { $all[$h.GetAttribute('id')] = $h }
+    $genHeroes = Read-XmlFile (Join-Path $data 'vlach_generated_heroes.xml')
+    foreach ($h in $genHeroes.SelectNodes('/Heroes/Hero')) {
+        if ($all.ContainsKey($h.GetAttribute('id'))) { "hero $($h.GetAttribute('id')) is defined twice" }
+        $all[$h.GetAttribute('id')] = $h
+    }
+    foreach ($nb in $cfg.NewNobles) {
+        $h = $all[$nb.Id]
+        if (-not $h) { "new noble $($nb.Id) has no Hero entry"; continue }
+        if ($h.GetAttribute('faction') -ne "Faction.$($nb.Clan)") { "$($nb.Id) is not in $($nb.Clan)" }
+        foreach ($rel in 'father', 'mother') {
+            $p = $h.GetAttribute($rel) -replace '^Hero\.', ''
+            if (-not $p) { continue }
+            if (-not $all.ContainsKey($p)) { "$($nb.Id): $rel $p does not exist"; continue }
+            if ($ages.ContainsKey($p) -and $ages[$p] - $ages[$nb.Id] -lt 16) { "$($nb.Id) is only $($ages[$p] - $ages[$nb.Id]) years younger than $rel $p" }
+            if ($female.ContainsKey($p) -and $female[$p] -ne ($rel -eq 'mother')) { "$($nb.Id): $rel $p has the wrong sex" }
+            # A child belongs to the father's clan, as read from the hero data.
+            if ($rel -eq 'father' -and $all[$p].GetAttribute('faction') -ne $h.GetAttribute('faction')) { "$($nb.Id) is not in the clan of father $p" }
+        }
+    }
+    foreach ($id in @($all.Keys)) {
+        if (-not $clanOf.ContainsKey($id)) { continue }
+        $sp = $all[$id].GetAttribute('spouse') -replace '^Hero\.', ''
+        if (-not $sp) { continue }
+        if (-not $all.ContainsKey($sp)) { "${id}: spouse $sp does not exist"; continue }
+        if (($all[$sp].GetAttribute('spouse') -replace '^Hero\.', '') -ne $id) { "$id and $sp are not each other's spouses" }
+        if ($female.ContainsKey($id) -and $female.ContainsKey($sp) -and $female[$id] -eq $female[$sp]) { "$id and spouse $sp are of the same sex" }
+        if ($all[$sp].GetAttribute('faction') -ne $all[$id].GetAttribute('faction')) { "$id and spouse $sp are in different clans" }
+    }
+    foreach ($cl in $cfg.Clans) {
+        $size = @($clanOf.Keys | Where-Object { $clanOf[$_] -eq $cl.Id }).Count
+        if ($size -lt 2) { "clan $($cl.Id) has only $size member(s) and ends when its lord dies" }
+    }
+    $gen = Read-XmlFile (Join-Path $data 'vlach_generated_clans.xml')
+    foreach ($cl in $cfg.Clans) {
+        if ($cl.Id -eq $cfg.VlachClan) { continue }
+        $f = $gen.SelectSingleNode("/Factions/Faction[@id='$($cl.Id)']")
+        if (-not $f) { "clan $($cl.Id) is not generated"; continue }
+        if ($f.GetAttribute('super_faction') -ne 'Kingdom.bulgaria') { "$($cl.Id) is not a vassal of Bulgaria" }
+        if ($f.GetAttribute('culture') -ne 'Culture.vlach') { "$($cl.Id) is not Vlach" }
+        $owner = $f.GetAttribute('owner') -replace '^Hero\.', ''
+        if (@($cl.Members) -notcontains $owner) { "$($cl.Id): owner $owner is not a member" }
+        $key = $f.GetAttribute('banner_key')
+        if ((($key -split '\.').Count % 10) -ne 0) { "$($cl.Id): malformed banner key" }
+        if ($key -match '(^|\.)145(\.|$)') { "$($cl.Id): banner still uses the Seneslau red (145)" }
+    }
 }
 
 # ---------------------------------------------------------------------------------
@@ -261,6 +387,9 @@ $modlist = 'Native', 'SandBoxCore', 'BirthAndDeath', 'CustomBattle', 'SandBox', 
            'Templar Armor', 'Templar Equipment', 'SettlementIconRedesign', 'AD1259'
 Invoke-Check '7. Every referenced id exists in the modlist data' {
     $index = New-Object 'System.Collections.Generic.HashSet[string]'
+    # Values the game data really uses (case-sensitive), for attributes with no id list in XML.
+    $used = @{}
+    foreach ($k in 'voice', 'default_group', 'Trait', 'VillageType') { $used[$k] = New-Object 'System.Collections.Generic.HashSet[string]' }
     $readerSettings = New-Object System.Xml.XmlReaderSettings
     $readerSettings.DtdProcessing = [System.Xml.DtdProcessing]::Ignore
     $dirs = @($modlist | ForEach-Object { Join-Path $GameDir "Modules\$_\ModuleData" }) + $data
@@ -272,9 +401,14 @@ Invoke-Check '7. Every referenced id exists in the modlist data' {
                 while ($r.Read()) {
                     if ($r.NodeType -eq [System.Xml.XmlNodeType]::Element) {
                         $id = $r.GetAttribute('id'); if ($id) { [void]$index.Add("$($r.LocalName)|$id") }
+                        if ($dir -ne $data) {
+                            foreach ($k in 'voice', 'default_group') { $v = $r.GetAttribute($k); if ($v) { [void]$used[$k].Add($v) } }
+                            if ($r.LocalName -eq 'Trait' -and $id) { [void]$used['Trait'].Add($id) }
+                            $vt = $r.GetAttribute('village_type'); if ($vt) { [void]$used['VillageType'].Add(($vt -replace '^VillageType\.', '')) }
+                        }
                     }
                 }
-            } catch { } finally { $r.Close() }
+            } catch [System.Xml.XmlException] { } finally { $r.Close() }   # skip malformed files of other mods
         }
     }
     $kinds = @{ NPCCharacter = @('NPCCharacter'); EquipmentRoster = @('EquipmentRoster'); PartyTemplate = @('MBPartyTemplate')
@@ -292,6 +426,29 @@ Invoke-Check '7. Every referenced id exists in the modlist data' {
         foreach ($set in $doc.SelectNodes('//EquipmentSet[@id]')) {
             if (-not $index.Contains("EquipmentRoster|$($set.GetAttribute('id'))")) { $missing["$($f.Name): EquipmentSet $($set.GetAttribute('id'))"] = $true }
         }
+    }
+    # References written inside the XSLT patches (attribute values are text there).
+    foreach ($f in Get-ChildItem $data -Filter *.xslt) {
+        $text = [IO.File]::ReadAllText($f.FullName)
+        foreach ($m in [regex]::Matches($text, '>(NPCCharacter|EquipmentRoster|Culture|Settlement|Kingdom|Faction|Hero|VillageType)\.([^<\s]+)<')) {
+            $kind = $m.Groups[1].Value; $ref = $m.Groups[2].Value
+            $ok = if ($kind -eq 'VillageType') { $used['VillageType'].Contains($ref) } else { [bool]($kinds[$kind] | Where-Object { $index.Contains("$_|$ref") }) }
+            if (-not $ok) { $missing["$($f.Name): $kind.$ref"] = $true }
+        }
+    }
+    # Voices, troop groups and traits must be values the game already uses (exact case).
+    foreach ($f in Get-ChildItem $data -Filter *.xml) {
+        $doc = Read-XmlFile $f.FullName
+        foreach ($k in 'voice', 'default_group') {
+            foreach ($attr in $doc.SelectNodes("//NPCCharacter/@$k")) { if (-not $used[$k].Contains($attr.Value)) { $missing["$($f.Name): $k '$($attr.Value)' is not used by any game character"] = $true } }
+        }
+        foreach ($attr in $doc.SelectNodes('//Traits/Trait/@id')) { if (-not $used['Trait'].Contains($attr.Value)) { $missing["$($f.Name): trait '$($attr.Value)' is not used by any game character"] = $true } }
+    }
+    # Clan banner colours must exist in the AD1259 palette.
+    $palette = @((Read-XmlFile (Join-Path $adData 'banner_icons.xml')).SelectNodes('//Color/@id') | ForEach-Object { $_.Value })
+    foreach ($cl in $cfg.Clans) {
+        $col = Get-Opt $cl 'BannerColor'
+        if ($col -and $palette -notcontains $col) { $missing["config: banner colour '$col' of $($cl.Id) is not in the AD1259 palette"] = $true }
     }
     $missing.Keys | Sort-Object
 }
@@ -340,10 +497,22 @@ Invoke-Check '8. Culture is complete' {
         if (-not $troops.ContainsKey($id)) { "$a $id is not a Vlach troop" } elseif ($troops[$id].GetAttribute('is_basic_troop') -ne 'true') { "$a $id lacks is_basic_troop" }
     }
 
-    # Only glyphs known to be used by AD1259 texts (no comma-below s/t).
+    # Every non-ASCII letter of the module's texts must exist in the game's text fonts
+    # (Galahad and Fira Sans have the cedilla forms s,t with cedilla but not the comma-below forms).
+    $fontGlyphs = @()
+    foreach ($fnt in 'Galahad\Galahad.fnt', 'FiraSansExtraCondensed-Regular\FiraSansExtraCondensed-Regular.fnt') {
+        $fontText = [IO.File]::ReadAllText((Join-Path $GameDir "GUI\GauntletUI\Fonts\$fnt"))
+        $set = New-Object 'System.Collections.Generic.HashSet[int]'
+        foreach ($m in [regex]::Matches($fontText, '<char id="(\d+)"')) { [void]$set.Add([int]$m.Groups[1].Value) }
+        $fontGlyphs += ,@($fnt, $set)
+    }
     foreach ($f in Get-ChildItem $data -Filter *.xml) {
-        $text = [IO.File]::ReadAllText($f.FullName, [Text.Encoding]::UTF8)
-        if ($text -match '[\u0218-\u021B]') { "$($f.Name) contains s/t with comma below, which the game fonts may lack" }
+        $doc = Read-XmlFile $f.FullName
+        $chars = @{}
+        foreach ($attr in $doc.SelectNodes('//@name | //@text')) { foreach ($ch in $attr.Value.ToCharArray()) { if ([int]$ch -gt 127) { $chars[[int]$ch] = $true } } }
+        foreach ($code in $chars.Keys) {
+            foreach ($fg in $fontGlyphs) { if (-not $fg[1].Contains($code)) { "$($f.Name): '$([char]$code)' (U+$('{0:X4}' -f $code)) is not in the game font $($fg[0])" } }
+        }
     }
 }
 
@@ -374,9 +543,9 @@ Invoke-Check '9. Troop tree is sane' {
         foreach ($set in $r.SelectNodes('EquipmentSet')) {
             $gear = @($set.SelectNodes('Equipment') | ForEach-Object { $_.GetAttribute('id') })
             $mounted = [bool]$set.SelectSingleNode("Equipment[@slot='Horse']")
-            if ($t.GetAttribute('default_group') -match 'Cavalry|HorseArcher' -and -not $mounted) { "$id is mounted but a set of $bat has no horse" }
-            if ($t.GetAttribute('default_group') -match 'Infantry|Ranged' -and $mounted) { "$id fights on foot but a set of $bat has a horse" }
-            if ($t.GetAttribute('default_group') -match 'Ranged|HorseArcher') {
+            if ($t.GetAttribute('default_group') -cmatch 'Cavalry|HorseArcher' -and -not $mounted) { "$id is mounted but a set of $bat has no horse" }
+            if ($t.GetAttribute('default_group') -cmatch 'Infantry|Ranged' -and $mounted) { "$id fights on foot but a set of $bat has a horse" }
+            if ($t.GetAttribute('default_group') -cmatch 'Ranged|HorseArcher') {
                 if (-not ($gear -match '_bow$|^Item\.[a-z_]*bow$')) { "$id is a ranged troop but a set of $bat has no bow" }
                 if (-not ($gear -match 'arrows')) { "$id is a ranged troop but a set of $bat has no arrows" }
             }
@@ -483,6 +652,49 @@ Invoke-Check '11. Sources compile with the .NET Framework compiler (C# 5 fallbac
     $output = & $csc /nologo /target:library /warnaserror+ "/out:$tmp" @refs @src 2>&1
     if ($LASTEXITCODE -ne 0) { "framework csc failed: $($output -join ' / ')" }
     Remove-Item $tmp -ErrorAction SilentlyContinue
+}
+
+# ---------------------------------------------------------------------------------
+Invoke-Check '12. Companions are complete' {
+    $strings = @{}
+    foreach ($x in (Read-XmlFile (Join-Path $data 'vlach_wanderer_strings.xml')).SelectNodes('/strings/string')) {
+        if ($strings.ContainsKey($x.GetAttribute('id'))) { "duplicate string $($x.GetAttribute('id'))" }
+        $strings[$x.GetAttribute('id')] = $x.GetAttribute('text')
+    }
+    $npcs = @{}; foreach ($n in (Read-XmlFile (Join-Path $data 'vlach_generated_wanderers.xml')).SelectNodes('/NPCCharacters/NPCCharacter')) { $npcs[$n.GetAttribute('id')] = $n }
+    $skills = @{}; foreach ($n in (Read-XmlFile (Join-Path $data 'vlach_generated_skills.xml')).SelectNodes('/SkillSets/SkillSet')) { $skills[$n.GetAttribute('id')] = $n }
+    $rosters = @{}; foreach ($r in (Read-XmlFile (Join-Path $data 'vlach_generated_troop_equipment.xml')).SelectNodes('/EquipmentRosters/EquipmentRoster')) { $rosters[$r.GetAttribute('id')] = $r }
+    $parts = 'prebackstory', 'backstory_a', 'backstory_b', 'backstory_c', 'response_1', 'response_2', 'backstory_d', 'generic_backstory'
+    $known = @{}
+    foreach ($w in $cfg.Wanderers) {
+        $n = $npcs[$w.Id]
+        if (-not $n) { "$($w.Id) not generated"; continue }
+        if ($n.GetAttribute('occupation') -ne 'Wanderer' -or $n.GetAttribute('is_template') -ne 'true' -or $n.GetAttribute('culture') -ne 'Culture.vlach') { "$($w.Id): not a Vlach wanderer template" }
+        if ($n.GetAttribute('name') -notmatch '\{FIRSTNAME\}') { "$($w.Id): name has no {FIRSTNAME}" }
+        $ss = $n.GetAttribute('skill_template') -replace '^SkillSet\.', ''
+        if (-not $skills.ContainsKey($ss)) { "$($w.Id): skill set $ss missing" }
+        foreach ($part in $parts) {
+            $sid = "$part.$($w.Id)"; $known[$sid] = $true
+            if (-not $strings.ContainsKey($sid)) { "missing string $sid" }
+            elseif ($strings[$sid] -notmatch '^\{=ad1259vlach_[a-z0-9_]+\}\S') { "$sid has no localisation id or is empty" }
+        }
+        foreach ($set in $n.SelectNodes('Equipments/EquipmentSet')) {
+            $r = $rosters[$set.GetAttribute('id')]
+            if (-not $r) { "$($w.Id): roster $($set.GetAttribute('id')) missing"; continue }
+            $civ = $set.GetAttribute('equipmentType') -eq 'Civilian'
+            foreach ($es in $r.SelectNodes('EquipmentSet')) {
+                if (($es.GetAttribute('equipmentType') -eq 'Civilian') -ne $civ) { "$($w.Id): roster $($set.GetAttribute('id')) has the wrong set type" }
+                if ($civ) { continue }
+                $gear = @($es.SelectNodes('Equipment') | ForEach-Object { $_.GetAttribute('id') })
+                $mounted = [bool]$es.SelectSingleNode("Equipment[@slot='Horse']")
+                if ($n.GetAttribute('default_group') -cmatch 'Cavalry|HorseArcher' -and -not $mounted) { "$($w.Id) fights mounted but has no horse" }
+                if ($n.GetAttribute('default_group') -cmatch 'Infantry|Ranged' -and $mounted) { "$($w.Id) fights on foot but has a horse" }
+                if ($n.GetAttribute('default_group') -cmatch 'Ranged|HorseArcher' -and -not (($gear -match '_bow$') -and ($gear -match 'arrows'))) { "$($w.Id) is ranged but lacks a bow or arrows" }
+            }
+        }
+    }
+    foreach ($sid in $strings.Keys) { if (-not $known.ContainsKey($sid)) { "string $sid belongs to no companion" } }
+    if ($npcs.Count -ne @($cfg.Wanderers).Count) { "expected $(@($cfg.Wanderers).Count) companions, found $($npcs.Count)" }
 }
 
 Write-Host ''

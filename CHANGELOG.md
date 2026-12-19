@@ -1,5 +1,63 @@
 # Changelog
 
+## v1.3.0 (2026-12-19, not yet on Nexus)
+
+Closer to the Vlach lands of 1259. Start a new campaign.
+
+- **Six Vlach companions** with their own backstories, skills and gear. They appear in the
+  taverns of Vlach towns:
+  - a Carpathian shepherd archer
+  - a half-Cuman horse archer
+  - an Orthodox monk and scribe (*grămătic*)
+  - a kenez's daughter whose land was given to the Hospitallers in 1247
+  - *the Roman*, a Vlach who served the Latin emperor and found that Italians understood him
+  - a highlander from Grădişte, among the Dacian and Roman ruins of Haţeg.
+
+  See [docs/CONTENT.md](docs/CONTENT.md#companions) for the history behind each one.
+- **The four polities of the 1247 Diploma.** AD1259's single Vlach clan is split into four
+  clans, all still vassals of Bulgaria:
+  - **Seneslau** (`clan_bulgaria_3`, now based in Giurgiu): Seneslau and Ioana. It keeps
+    Bacău and Giurgiu.
+  - **Litovoi** (`vlach_clan_litovoi`): Litovoi, Eufrosina, Bărbat and Floarea.
+  - **Ioan** (`vlach_clan_ioan`): Ioan, with a new wife (Velica) and son (Stan).
+  - **Farcaş** (`vlach_clan_farcas`): Farcaş, with a new wife (Neaga) and daughter (Rada).
+
+  The wives and children are invented (the Diploma names only the kenezes). Without them, a
+  clan of one lord would die out with him; married lords have more children in game.
+
+  No settlement changes owner. Bărbat is now "Brother of Litovoi" (AD1259 made him a second
+  "Voivod of North Oltenia").
+- **Noble gear.** The eight Vlach nobles, and the lord, lady and ruler templates used for nobles
+  created during the game, wore AD1259's Western crusader outfits (great helms, surcoats,
+  heater shields; the cloned civilian templates even had kilts and tartan dresses). They now
+  wear eastern noble gear: Rus and Byzantine helmets, lamellar over mail, kite shields, lances,
+  sabres and maces. At court they wear long Byzantine-style robes or coats, fur caps and
+  cloaks, and the ladies long dresses with a veil.
+- **Names.** Added names from 12th-13th century sources (Gelu, Asan, Ioniţă, Dobromir,
+  Ivanco): 45 male names, 32 female. The clan-name list keeps the later dynasties and adds
+  names built on the 1247 lords and on the lands (Fărcăşeşti, Litoveşti, Haţegani,
+  Argeşeni, ...): 18 in all.
+- **Villages.** Colentina produced olives and Orhei silk; they now have fisheries and
+  vineyards.
+- **Texts.** The culture description now covers the Roman self-name (*rumâni*), the Slavonic
+  church, and the overlords of 1259: the king of Hungary and the Tatars of the Golden Horde
+  north of the Danube, the Bulgarian tsars south of it. In a Vlach kingdom, clan leaders are
+  addressed as *Cneaz* / *Cneajna* (the game picks the title by the kingdom's culture, so the
+  vassals of Bulgaria keep their plain names), and a female ruler is *Doamna* instead of
+  "Voivodess". There is a new noble introduction for calculating characters.
+- Tests and build:
+  - checks 5a-5c cover the village, clan, gear and name changes
+  - new check 5d: the clan split, spouses (two-way, opposite sex, same clan), parents (sex, age
+    gap, child in the father's clan), kingdom, banners, no one-man clans
+  - check 7 also reads the references inside the XSLT patches, and checks village types,
+    voices, troop groups, trait ids and banner colours against what the game data uses
+  - check 8 tests every non-ASCII letter of names and texts against the game's fonts
+  - new check 12 (every companion has all eight texts, a skill set and sensible gear)
+  - the generator refuses a battle gear set in a civilian roster (or the reverse), and a
+    template roster that mixes both
+  - the build scripts are ASCII-only: Windows PowerShell 5.1 reads a `.ps1` without a BOM as
+    ANSI and garbled "Farcaş" in a generated file header.
+
 ## v1.2.0 (2026-12-19)
 
 New Vlach troop tree: the troops no longer copy Bulgarian troops. Each has its own level,
