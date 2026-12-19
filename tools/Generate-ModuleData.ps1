@@ -4,12 +4,13 @@
 
 .DESCRIPTION
     Reads the design in tools/vlach.config.psd1 and Bulgaria's data from an installed
-    Anno Domini 1259, and writes four files into Module/ModuleData:
+    Anno Domini 1259, and writes five files into Module/ModuleData:
 
       vlach_generated_culture.xml     SPCultures      the playable Vlach culture
       vlach_generated_troops.xml      NPCCharacters   the Vlach troop tree
       vlach_generated_characters.xml  NPCCharacters   notable / headman / lord / child-education templates
       vlach_generated_equipment.xml   EquipmentRosters culture-tagged and culture-keyed rosters
+      vlach_generated_troop_equipment.xml EquipmentRosters gear of the Vlach troops
 
     The output is deterministic: running it twice on the same AD1259 version produces
     identical files, so the generated files can be committed and reviewed.
@@ -155,48 +156,68 @@ Save-XmlFile $characters (Join-Path $OutDir 'vlach_generated_characters.xml')
 Write-Host ("  NPC templates     : {0} ({1} dangling equipment references dropped)" -f $characterIds.Count, $dropped)
 
 # =================================================================================
-# 3. Troop tree
+# 3. Troop tree and its gear
 # =================================================================================
-$troopIndex = @{}
-foreach ($file in Get-ChildItem (Join-Path $data 'trooptrees') -Filter '*.xml') {
-    foreach ($node in (Read-XmlFile $file.FullName).SelectNodes('/NPCCharacters/NPCCharacter')) {
-        $troopIndex[$node.GetAttribute('id')] = $node
+# The Vlach troops are designed in the config (level, skills, gear); nothing is
+# copied from AD1259's troops. Gear goes into rosters of our own:
+#   vlach_<troop>_bat   battle variants of one troop
+#   vlach_civ_<set>     shared civilian sets
+$slotOrder = @('Item0', 'Item1', 'Item2', 'Item3', 'Head', 'Cape', 'Body', 'Gloves', 'Leg', 'Horse', 'HorseHarness')
+$skillOrder = @('Athletics', 'Riding', 'OneHanded', 'TwoHanded', 'Polearm', 'Bow', 'Crossbow', 'Throwing')
+$troopGear = New-DataDocument -Root 'EquipmentRosters' -Comment (New-Header 'Battle and civilian gear of the Vlach troops (designed in the config).')
+
+function Add-GearRoster([string]$Id, [object[]]$Sets, [bool]$Civilian, [string]$Note) {
+    $r = $troopGear.CreateElement('EquipmentRoster')
+    $r.SetAttribute('id', $Id); $r.SetAttribute('culture', "Culture.$cultureId")
+    foreach ($set in $Sets) {
+        foreach ($k in $set.Keys) { if ($slotOrder -notcontains $k) { throw "Roster ${Id}: unknown slot '$k'." } }
+        $es = $troopGear.CreateElement('EquipmentSet')
+        if ($Civilian) { $es.SetAttribute('equipmentType', 'Civilian') }
+        foreach ($slot in $slotOrder) {
+            if (-not $set.ContainsKey($slot)) { continue }
+            $e = $troopGear.CreateElement('Equipment'); $e.SetAttribute('slot', $slot); $e.SetAttribute('id', "Item.$($set[$slot])")
+            [void]$es.AppendChild($e)
+        }
+        [void]$r.AppendChild($es)
     }
+    [void]$troopGear.DocumentElement.AppendChild($troopGear.CreateComment(" $Note "))
+    [void]$troopGear.DocumentElement.AppendChild($r)
 }
-$troops = New-DataDocument -Root 'NPCCharacters' -Comment (New-Header 'The Vlach troop tree. Skills and equipment are taken from the AD1259 troops named in each comment.')
-$copiedAttributes = @('id', 'name', 'culture', 'level', 'default_group', 'is_basic_troop', 'occupation')
+
+foreach ($name in ($cfg.CivilianSets.Keys | Sort-Object)) {
+    Add-GearRoster "vlach_civ_$name" @($cfg.CivilianSets[$name]) $true "civilian set '$name'"
+}
+
+$troops = New-DataDocument -Root 'NPCCharacters' -Comment (New-Header 'The Vlach troop tree. Gear is in vlach_generated_troop_equipment.xml.')
 foreach ($t in $cfg.Troops) {
-    $src = $troopIndex[$t.Source]
-    if ($null -eq $src) { throw "Troop $($t.Id): source troop '$($t.Source)' not found in AD1259 trooptrees." }
+    foreach ($k in 'Id', 'Name', 'Level', 'Group', 'Skills', 'Battle', 'Civilian') {
+        if ($null -eq (Get-Opt $t $k)) { throw "Troop $(Get-Opt $t 'Id'): '$k' is missing in the config." }
+    }
+    if (-not $cfg.CivilianSets.ContainsKey($t.Civilian)) { throw "Troop $($t.Id): unknown civilian set '$($t.Civilian)'." }
+    foreach ($k in $t.Skills.Keys) { if ($skillOrder -notcontains $k) { throw "Troop $($t.Id): unknown skill '$k'." } }
 
     $n = $troops.CreateElement('NPCCharacter')
     $n.SetAttribute('id', $t.Id)
-    $optSkills = Get-Opt $t 'Skills'
-    $optUpgrades = Get-Opt $t 'Upgrades'
-    $n.SetAttribute('default_group', (Select-First (Get-Opt $t 'Group') $src.GetAttribute('default_group')))
-    $n.SetAttribute('level', (Select-First (Get-Opt $t 'Level') $src.GetAttribute('level')))
+    $n.SetAttribute('default_group', $t.Group)
+    $n.SetAttribute('level', [string]$t.Level)
     $n.SetAttribute('name', "{=ad1259vlach_troop_$($t.Id -replace '^vlach_', '')}$($t.Name)")
     $n.SetAttribute('occupation', 'Soldier')
     $n.SetAttribute('culture', "Culture.$cultureId")
     if (Get-Opt $t 'Basic') { $n.SetAttribute('is_basic_troop', 'true') }
-    foreach ($a in $src.Attributes) {
-        if ($copiedAttributes -notcontains $a.Name) { $n.SetAttribute($a.Name, $a.Value) }
-    }
 
     $face = $troops.CreateElement('face')
     $fk = $troops.CreateElement('face_key_template'); $fk.SetAttribute('value', $cfg.Face)
     [void]$face.AppendChild($fk); [void]$n.AppendChild($face)
 
     $skills = $troops.CreateElement('skills')
-    foreach ($s in $src.SelectNodes('skills/skill')) {
-        $sk = $troops.CreateElement('skill'); $sid = $s.GetAttribute('id')
-        $value = $s.GetAttribute('value')
-        if ($optSkills -and $optSkills.ContainsKey($sid)) { $value = $optSkills[$sid] }
-        $sk.SetAttribute('id', $sid); $sk.SetAttribute('value', $value)
+    foreach ($sid in $skillOrder) {
+        $sk = $troops.CreateElement('skill'); $sk.SetAttribute('id', $sid)
+        $sk.SetAttribute('value', [string](Select-First (Get-Opt $t.Skills $sid) 0))
         [void]$skills.AppendChild($sk)
     }
     [void]$n.AppendChild($skills)
 
+    $optUpgrades = Get-Opt $t 'Upgrades'
     if ($optUpgrades) {
         $ut = $troops.CreateElement('upgrade_targets')
         foreach ($u in $optUpgrades) {
@@ -205,19 +226,19 @@ foreach ($t in $cfg.Troops) {
         [void]$n.AppendChild($ut)
     }
 
+    $battle = "$($t.Id)_bat"
+    Add-GearRoster $battle @($t.Battle) $false "$($t.Name): $(@($t.Battle).Count) battle variants"
     $eq = $troops.CreateElement('Equipments')
-    $battle = Select-First (Get-Opt $t 'Battle') ($src.SelectSingleNode('Equipments/EquipmentSet[not(@equipmentType)]').GetAttribute('id'))
-    $civil = Select-First (Get-Opt $t 'Civilian') ($src.SelectSingleNode("Equipments/EquipmentSet[@equipmentType='Civilian']").GetAttribute('id'))
     $b = $troops.CreateElement('EquipmentSet'); $b.SetAttribute('id', $battle); [void]$eq.AppendChild($b)
-    $c = $troops.CreateElement('EquipmentSet'); $c.SetAttribute('id', $civil); $c.SetAttribute('equipmentType', 'Civilian'); [void]$eq.AppendChild($c)
+    $c = $troops.CreateElement('EquipmentSet'); $c.SetAttribute('id', "vlach_civ_$($t.Civilian)"); $c.SetAttribute('equipmentType', 'Civilian'); [void]$eq.AppendChild($c)
     [void]$n.AppendChild($eq)
 
-    $skillNote = if ($optSkills) { "custom skills (base $($t.Source))" } else { "skills from $($t.Source)" }
-    [void]$troops.DocumentElement.AppendChild($troops.CreateComment(" $($t.Name): $skillNote, battle gear $battle "))
+    [void]$troops.DocumentElement.AppendChild($troops.CreateComment(" $($t.Name) "))
     [void]$troops.DocumentElement.AppendChild($n)
 }
 Save-XmlFile $troops (Join-Path $OutDir 'vlach_generated_troops.xml')
-Write-Host ("  troops            : {0}" -f @($cfg.Troops).Count)
+Save-XmlFile $troopGear (Join-Path $OutDir 'vlach_generated_troop_equipment.xml')
+Write-Host ("  troops            : {0} ({1} gear rosters)" -f @($cfg.Troops).Count, $troopGear.DocumentElement.SelectNodes('EquipmentRoster').Count)
 
 # =================================================================================
 # 4. Culture

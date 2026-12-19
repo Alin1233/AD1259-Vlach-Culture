@@ -2,19 +2,19 @@
 <Module>
 	<Name value="AD1259 - Vlach Culture"/>
 	<Id value="AD1259_Vlach"/>
-	<Version value="v1.0.1"/>
+	<Version value="v1.2.0"/>
 	<DefaultModule value="false"/>
 	<ModuleCategory value="Singleplayer"/>
 	<Official value="false"/>
 
 	<!-- Must load after AD1259: the .xslt patches transform AD1259's data and the DLL
-	     extends AD1259's culture lists. Built and tested against AD1259 v1.4.6 on
-	     Bannerlord v1.4.8. -->
+	     extends AD1259's culture lists. Built and tested against AD1259 v1.5.7 on
+	     Bannerlord v1.5.7. -->
 	<DependedModules>
 		<DependedModule Id="Native" Optional="false"/>
 		<DependedModule Id="SandBoxCore" Optional="false"/>
 		<DependedModule Id="Sandbox" Optional="false"/>
-		<DependedModule Id="AD1259" DependentVersion="v1.4.6" Optional="false"/>
+		<DependedModule Id="AD1259" DependentVersion="v1.5.7" Optional="false"/>
 	</DependedModules>
 	<ModulesToLoadAfterThis/>
 	<IncompatibleModules/>
@@ -66,6 +66,13 @@
 		</XmlNode>
 		<XmlNode>
 			<XmlName id="EquipmentRosters" path="vlach_generated_equipment"/>
+			<IncludedGameTypes>
+				<GameType value="Campaign"/>
+				<GameType value="CustomGame"/>
+			</IncludedGameTypes>
+		</XmlNode>
+		<XmlNode>
+			<XmlName id="EquipmentRosters" path="vlach_generated_troop_equipment"/>
 			<IncludedGameTypes>
 				<GameType value="Campaign"/>
 				<GameType value="CustomGame"/>

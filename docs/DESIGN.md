@@ -1,7 +1,7 @@
 # Design notes
 
 How the submod works and why it is built this way. Facts below were checked against
-AD1259 v1.4.6 and Bannerlord v1.4.8 (assemblies inspected by reflection, data parsed directly).
+AD1259 v1.5.7 and Bannerlord v1.5.7 (first written for AD1259 v1.4.6 on v1.4.8; assemblies inspected by reflection, data parsed directly).
 
 ## Principles
 
@@ -122,7 +122,7 @@ could skip the penalty for the vlach/bulgaria pair. Alternatively, remove the fo
 
 ## Compatibility
 
-- **AD1259 version.** Pinned to v1.4.6 (`DependentVersion`, generator check, DLL checks).
+- **AD1259 version.** Pinned to v1.5.7 (`DependentVersion`, generator check, DLL checks).
   After an AD1259 update, run `build.ps1 -Generate` and the tests. The tests compare the
   patches with the new data and report renamed or removed ids.
 - **Other submods** that change the same settlements, `clan_bulgaria_3` or the

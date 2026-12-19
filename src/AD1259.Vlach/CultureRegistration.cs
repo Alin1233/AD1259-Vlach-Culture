@@ -8,7 +8,7 @@ namespace AD1259Vlach
     /// Makes AD1259's character creation aware of an extra culture.
     /// </summary>
     /// <remarks>
-    /// AD1259 (v1.4.6) does not read its playable cultures from data. It keeps them in
+    /// AD1259 (v1.5.7) does not read its playable cultures from data. It keeps them in
     /// static <c>HashSet&lt;string&gt;</c> fields of <c>AD1259.Patches.CustomCultureDefinitions</c>
     /// and its Harmony patches consult those sets during character creation:
     /// <list type="bullet">
@@ -52,7 +52,7 @@ namespace AD1259Vlach
             Type definitions = ad1259.GetType(DefinitionsTypeName, false);
             if (definitions == null)
             {
-                return RegistrationResult.Fail("Type " + DefinitionsTypeName + " was not found in AD1259.dll. This AD1259 version is not supported (built for v1.4.6).");
+                return RegistrationResult.Fail("Type " + DefinitionsTypeName + " was not found in AD1259.dll. This AD1259 version is not supported (built for v1.5.7).");
             }
 
             // Resolve every set first, so that a partial registration never happens.
@@ -63,7 +63,7 @@ namespace AD1259Vlach
                 HashSet<string> set = field == null ? null : field.GetValue(null) as HashSet<string>;
                 if (set == null)
                 {
-                    return RegistrationResult.Fail("Field " + DefinitionsTypeName + "." + fieldName + " was not found or is not a HashSet<string>. This AD1259 version is not supported (built for v1.4.6).");
+                    return RegistrationResult.Fail("Field " + DefinitionsTypeName + "." + fieldName + " was not found or is not a HashSet<string>. This AD1259 version is not supported (built for v1.5.7).");
                 }
                 sets.Add(new KeyValuePair<string, HashSet<string>>(fieldName, set));
             }

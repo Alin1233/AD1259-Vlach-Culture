@@ -354,6 +354,8 @@ Invoke-Check '9. Troop tree is sane' {
     foreach ($f in Get-ChildItem (Join-Path $adData 'trooptree_equipment_sets') -Filter *.xml) {
         foreach ($r in (Read-XmlFile $f.FullName).SelectNodes('/EquipmentRosters/EquipmentRoster')) { $rosters[$r.GetAttribute('id')] = $r }
     }
+    # The Vlach troops' own gear (later file wins, as in game).
+    foreach ($r in (Read-XmlFile (Join-Path $data 'vlach_generated_troop_equipment.xml')).SelectNodes('/EquipmentRosters/EquipmentRoster')) { $rosters[$r.GetAttribute('id')] = $r }
     $reached = @{}
     $queue = New-Object System.Collections.Queue
     foreach ($root in 'vlach_levy', 'vlach_noble_youth') { $queue.Enqueue($root); $reached[$root] = $true }
@@ -366,11 +368,18 @@ Invoke-Check '9. Troop tree is sane' {
             if ($troops.ContainsKey($uid) -and [int]$troops[$uid].GetAttribute('level') -le [int]$t.GetAttribute('level')) { "$id -> $uid does not raise the level" }
             if (-not $reached.ContainsKey($uid)) { $reached[$uid] = $true; $queue.Enqueue($uid) }
         }
-        if ($t.GetAttribute('default_group') -match 'Cavalry|HorseArcher') {
-            $bat = $t.SelectSingleNode('Equipments/EquipmentSet[not(@equipmentType)]').GetAttribute('id')
-            $r = $rosters[$bat]
-            if (-not $r) { "$id battle roster $bat not found" }
-            else { foreach ($set in $r.SelectNodes('EquipmentSet')) { if (-not $set.SelectSingleNode("Equipment[@slot='Horse']")) { "$id is mounted but a set of $bat has no horse" } } }
+        $bat = $t.SelectSingleNode('Equipments/EquipmentSet[not(@equipmentType)]').GetAttribute('id')
+        $r = $rosters[$bat]
+        if (-not $r) { "$id battle roster $bat not found"; continue }
+        foreach ($set in $r.SelectNodes('EquipmentSet')) {
+            $gear = @($set.SelectNodes('Equipment') | ForEach-Object { $_.GetAttribute('id') })
+            $mounted = [bool]$set.SelectSingleNode("Equipment[@slot='Horse']")
+            if ($t.GetAttribute('default_group') -match 'Cavalry|HorseArcher' -and -not $mounted) { "$id is mounted but a set of $bat has no horse" }
+            if ($t.GetAttribute('default_group') -match 'Infantry|Ranged' -and $mounted) { "$id fights on foot but a set of $bat has a horse" }
+            if ($t.GetAttribute('default_group') -match 'Ranged|HorseArcher') {
+                if (-not ($gear -match '_bow$|^Item\.[a-z_]*bow$')) { "$id is a ranged troop but a set of $bat has no bow" }
+                if (-not ($gear -match 'arrows')) { "$id is a ranged troop but a set of $bat has no arrows" }
+            }
         }
     }
     foreach ($id in $troops.Keys) { if (-not $reached.ContainsKey($id)) { "$id is not reachable from the basic or noble root" } }

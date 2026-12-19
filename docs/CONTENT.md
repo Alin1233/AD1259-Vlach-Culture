@@ -49,30 +49,42 @@ ruler *Voivode / Voivodess*), and how Vlach nobles introduce themselves.
 
 ## Troop tree
 
-| Troop | Id | Level | Role | Upgrades to | Battle equipment (AD1259 roster) |
-|---|---|---|---|---|---|
-| Vlach Levy | `vlach_levy` | 6 | Infantry | Serf, Rider | `bulgaria_basic_root_bat` |
-| Vlach Serf | `vlach_serf` | 11 | Infantry | Footman, Hunter | `bulgaria_basic_root2_bat` |
-| Vlach Footman | `vlach_footman` | 16 | Infantry | Spearman | `bulgaria_basic_root20_bat` |
-| Vlach Spearman | `vlach_spearman` | 21 | Infantry | Veteran Spearman, Maceman | `bulgaria_basic_root200_bat` |
-| Vlach Veteran Spearman | `vlach_veteran_spearman` | 26 | Infantry | | `bulgaria_basic_root2000_bat` |
-| Vlach Maceman | `vlach_maceman` | 26 | Infantry | | `bulgaria_basic_root2001_bat` |
-| Vlach Hunter | `vlach_hunter` | 21 | Infantry* | Bowman | `bulgaria_basic_root21_bat` |
-| Vlach Bowman | `vlach_bowman` | 26 | Infantry* | | `bulgaria_basic_root210_bat` |
-| Vlach Rider | `vlach_rider` | 11 | Horse archer | Horse Archer | `cuman_rider_bat` |
-| Vlach Horse Archer | `vlach_horse_archer` | 16 | Horse archer | Veteran Horse Archer | `bulgaria_elite_root1_bat` |
-| Vlach Veteran Horse Archer | `vlach_veteran_horse_archer` | 21 | Horse archer | | `bulgaria_elite_root10_bat` |
-| Vlach Boyar Son (noble root) | `vlach_noble_youth` | 16 | Infantry | Viteaz, Dismounted Viteaz | `bulgaria_elite_root_bat` |
-| Vlach Viteaz | `vlach_viteaz` | 21 | Cavalry | Curtean | `bulgaria_elite_root0_bat` |
-| Vlach Curtean | `vlach_curtean` | 26 | Cavalry | Boyar | `bulgaria_elite_root00_bat` |
-| Vlach Boyar | `vlach_boyar` | 31 | Cavalry | | `bulgaria_elite_root000_bat` |
-| Vlach Dismounted Viteaz | `vlach_dismounted_viteaz` | 26 | Infantry | | `bulgaria_elite_root2_bat` |
+Designed in `tools/vlach.config.psd1` (v1.2.0); nothing is copied from AD1259's troops. Gear is
+in `vlach_generated_troop_equipment.xml`: roster `<id>_bat` per troop (2-3 variants) and four
+shared civilian sets (`vlach_civ_peasant`, `_soldier`, `_rider`, `_noble`).
 
-- Infantry and archers are AD1259's Vlach branch of the Bulgarian tree (skills and equipment
-  unchanged). \*Hunter and Bowman keep AD1259's "Infantry" formation group.
-- The light-cavalry line is new; the noble line re-uses the Bulgarian noble equipment with Vlach
-  ranks (*viteaz* = warrior, *curtean* = court warrior, *boier* = boyar).
-- Civilian equipment comes from the same AD1259 troops (the Rider uses the Vlach Serf's).
+| Troop | Id | Level | Role | Upgrades to | Gear |
+|---|---|---|---|---|---|
+| Vlach Peasant | `vlach_levy` | 6 | Infantry | Footman, Hunter, Rider | Pitchfork, hatchet or club, stones; sheepskin, fur cap, wrapped shoes |
+| Vlach Footman | `vlach_footman` | 11 | Infantry | Spearman, Axeman | Spear, wicker or round shield, hatchet, stones; padded or leather |
+| Vlach Spearman | `vlach_spearman` | 16 | Infantry | Veteran Spearman | Spear, javelins, round shield, axe or mace; padded coat, hide cap, wolf pelt |
+| Vlach Veteran Spearman | `vlach_veteran_spearman` | 21 | Infantry | Kenez Guard | Spear, javelins, round or kite shield; fur over mail, conical or nasal helmet |
+| Vlach Kenez Guard | `vlach_kenez_guard` | 26 | Infantry | | Spear, javelins, kite shield, mace; mail hauberk, Halych/Rus helmet with aventail |
+| Vlach Axeman | `vlach_axeman` | 16 | Infantry | Veteran Axeman | Two-handed axe, hand axe, stones; leather or fur armour |
+| Vlach Veteran Axeman | `vlach_veteran_axeman` | 21 | Infantry | | Two-handed axe, hand axe, round shield; mail, nasal or conical helmet |
+| Vlach Hunter | `vlach_hunter` | 11 | Ranged | Archer | Hunting bow, hatchet or seax; sheepskin, hood or wolf pelt |
+| Vlach Archer | `vlach_archer` | 16 | Ranged | Plăieş | Mountain bow, axe; leather tunic, leather cap |
+| Vlach Plăieş | `vlach_plaies` | 21 | Ranged | Veteran Plăieş | Recurve bow, barbed arrows, axe or mace; studded leather, leather helmet |
+| Vlach Veteran Plăieş | `vlach_veteran_plaies` | 26 | Ranged | | Heavy recurve bow, bodkin arrows; leather lamellar, steel helmet |
+| Vlach Rider | `vlach_rider` | 11 | Horse archer | Horse Archer | Nomad bow, sabre, light spear; fur coat; steppe or Chernomor horse |
+| Vlach Horse Archer | `vlach_horse_archer` | 16 | Horse archer | Veteran Horse Archer | Steppe bow, sabre, steppe shield; striped steppe coat, leather helmet |
+| Vlach Veteran Horse Archer | `vlach_veteran_horse_archer` | 21 | Horse archer | | Composite steppe bow, mace or sabre; lamellar, nomad helmet |
+| Vlach Boyar Son (noble root) | `vlach_noble_youth` | 16 | Cavalry | Viteaz | Spear, kite shield, sword or sabre; padded armour, nasal helmet; Galician or Chernomor horse |
+| Vlach Viteaz | `vlach_viteaz` | 21 | Cavalry | Curtean, Dismounted Viteaz | Lance, kite shield, sabre; mail, lamellar shoulders, Halych/Rus helmet |
+| Vlach Curtean | `vlach_curtean` | 26 | Cavalry | Boyar | Lance, kite shield, mace, sabre; lamellar or plated mail; half-barded horse |
+| Vlach Boyar | `vlach_boyar` | 31 | Cavalry | | Lance, kite shield, noble sword, pernach; Byzantine noble lamellar or scale, decorated helmet; barded charger |
+| Vlach Dismounted Viteaz | `vlach_dismounted_viteaz` | 26 | Infantry | | Spear, javelins, kite shield, mace; mail and lamellar |
+
+Historical basis: lightly armoured mountain fighters relying on ambush and archery (at Posada,
+1330, Basarab's men destroyed a royal Hungarian army in a pass with arrows and stones); the
+"great host" of peasants and shepherds and the "small host" of boyars and their armed men;
+local leaders called knezi (cnezi) and voivodes (Litovoi and Seneslau in 1247-1277); Cuman
+influence on the light horse (Vlachs and Cumans fought together for the Asens from 1186);
+Byzantine, Bulgarian and Rus-Halych influence on noble armour. Folk dress: sheepskin vest
+(*cojoc*), fur cap (*căciulă*), wrapped shoes (*opinci*), wolf pelts, the axe (*bardă*).
+*Plăieş* (mountain-pass guard), *viteaz* (warrior) and *curtean* (court warrior) are attested
+from the 14th-15th century; they name the same social groups. Skill values follow AD1259's
+scale for each level.
 
 ### Party templates (`vlach_party_templates.xml`)
 

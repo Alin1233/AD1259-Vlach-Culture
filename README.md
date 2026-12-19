@@ -10,9 +10,9 @@ settlement keeps its owner.
 | | |
 |---|---|
 | Module id | `AD1259_Vlach` (folder `Modules\AD1259_Vlach`) |
-| Version | v1.0.1 |
-| Requires | Anno Domini 1259 **v1.4.6** and its required mods |
-| Built and tested on | Bannerlord v1.4.8 |
+| Version | v1.2.0 |
+| Requires | Anno Domini 1259 **v1.5.7** and its required mods |
+| Built and tested on | Bannerlord v1.5.7 |
 | Save games | **New campaign required.** Do not add it to, or remove it from, an existing save. |
 
 ## Features
@@ -24,8 +24,10 @@ settlement keeps its owner.
   - *Carpathian forests*: faster party movement in forests (`battanian_forest_speed`)
   - *Vlach light horse*: cheaper mounted recruits (`khuzait_cheaper_recruits_mounted`)
   - *Transhumant shepherds*: more animal production in villages (`khuzait_increased_animal_production`)
-- **Vlach troop tree** (16 troops): AD1259's own Vlach infantry and archers, a new Vlach light
-  cavalry line, and a noble line of *viteji*, *curteni* and *boyars*.
+- **Vlach troop tree** (19 troops) with its own gear and skills, based on 13th-century Vlach
+  warfare: peasant levies with fur caps and sheepskins, spearmen with javelins, axemen, archers
+  and *plăieşi* (mountain-pass guards), Cuman-style horse archers, and a noble line of *viteji*,
+  *curteni* and *boyars* in Byzantine and Rus-style mail and lamellar.
 - **Romanian names**: 40 male, 32 female and 8 clan names for every Vlach character generated
   in game (notables, children, new lords, companions you create).
 - **Vlach lands**: 23 settlements take the Vlach culture (Vlach notables and volunteers):
@@ -45,8 +47,9 @@ Full lists are in [docs/CONTENT.md](docs/CONTENT.md).
   (Bulgarian culture), so they get Bannerlord's normal **"Owner Culture" loyalty penalty
   (-3/day)**. This was chosen on purpose over a code patch; see
   [docs/DESIGN.md](docs/DESIGN.md#loyalty).
-- AD1259's Bulgarian troop tree still contains its own Vlach branch, so the encyclopedia lists
-  "Vlach Serf", "Vlach Spearman", ... twice (one Bulgarian, one Vlach culture).
+- AD1259's Bulgarian troop tree still contains its own Vlach branch (Vlach Taran, Ostean, Pandas,
+  Sulitas). Those are Bulgarian-culture troops, recruited in Bulgarian settlements; this
+  submod's troops are recruited in the Vlach settlements.
 - There are no Vlach wanderers (companions) yet: they need hand-written backstories.
 - The POC colour mod built into AD1259 has no Vlach-specific palette; it uses its defaults.
 
@@ -54,8 +57,8 @@ Full lists are in [docs/CONTENT.md](docs/CONTENT.md).
 
 ### Players
 
-1. Install Anno Domini 1259 v1.4.6 and its requirements as described on its Nexus page.
-2. Download **`AD1259_Vlach-v1.0.1.zip`** from the
+1. Install Anno Domini 1259 v1.5.7 and its requirements as described on its Nexus page.
+2. Download **`AD1259_Vlach-v1.2.0.zip`** from the
    [latest release](https://github.com/Alin1233/AD1259-Vlach-Culture/releases/latest).
 3. Extract it (7-Zip or Windows) into `...\Mount & Blade II Bannerlord\Modules\`, so that you get
    `Modules\AD1259_Vlach\SubModule.xml`.
@@ -142,7 +145,7 @@ running the tests.
 
 - **Anno Domini 1259 continued**: Bubu, d&h, Almo and the original AD1259 team (Yannis and
   contributors). AD1259's files are open source with credit; this submod builds on its data and
-  its Vlach troops, clan and nobles.
+  its Vlach clan and nobles.
 - Equipment referenced by the Vlach troops comes from the mods AD1259 requires: Swadian Armoury
   (ADamnSexyName), Open Source Armory / Saddlery / Weaponry, Calradic / Expanded Bannerlord
   Armoury, Templar Armor / Equipment. No assets are redistributed; only their ids are used.
