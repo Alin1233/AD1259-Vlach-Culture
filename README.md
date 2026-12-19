@@ -7,12 +7,15 @@ lands of the AD1259 map Vlach notables, nobles and recruits.
 Politics are untouched: the Vlach clan stays a vassal of the Kingdom of Bulgaria and every
 settlement keeps its owner.
 
+**Download on Nexus Mods: [AD1259 - Vlach Culture](https://www.nexusmods.com/mountandblade2bannerlord/mods/14624)**
+(this repository holds the source code; releases are published only on Nexus).
+
 | | |
 |---|---|
 | Module id | `AD1259_Vlach` (folder `Modules\AD1259_Vlach`) |
 | Version | v1.2.0 |
 | Requires | Anno Domini 1259 **v1.5.7** and its required mods |
-| Built and tested on | Bannerlord v1.5.7 |
+| Built for | Bannerlord v1.5.7 |
 | Save games | **New campaign required.** Do not add it to, or remove it from, an existing save. |
 
 ## Features
@@ -58,8 +61,8 @@ Full lists are in [docs/CONTENT.md](docs/CONTENT.md).
 ### Players
 
 1. Install Anno Domini 1259 v1.5.7 and its requirements as described on its Nexus page.
-2. Download **`AD1259_Vlach-v1.2.0.zip`** from the
-   [latest release](https://github.com/Alin1233/AD1259-Vlach-Culture/releases/latest).
+2. Download the main file from the
+   [Nexus Mods page](https://www.nexusmods.com/mountandblade2bannerlord/mods/14624?tab=files).
 3. Extract it (7-Zip or Windows) into `...\Mount & Blade II Bannerlord\Modules\`, so that you get
    `Modules\AD1259_Vlach\SubModule.xml`.
 4. Right-click `Modules\AD1259_Vlach\bin\Win64_Shipping_Client\AD1259.Vlach.dll` > Properties >
@@ -130,7 +133,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 # build + test + install into the game:
 powershell -ExecutionPolicy Bypass -File build.ps1 -Install
 
-# build + test + release archive (out\AD1259_Vlach-<version>.zip):
+# build + test + archive for the Nexus upload (out\AD1259_Vlach-<version>.zip):
 powershell -ExecutionPolicy Bypass -File build.ps1 -Package
 
 # custom game folder:
@@ -140,6 +143,14 @@ powershell -ExecutionPolicy Bypass -File build.ps1 -GameDir "D:\Games\Mount & Bl
 `build.ps1 -Install` refuses to install if any test fails and only ever replaces a folder whose
 `SubModule.xml` has the id `AD1259_Vlach`. `-Package` refuses to build an archive without
 running the tests.
+
+## Contributing
+
+Feel free to contribute! Bug reports, ideas, historical corrections and pull requests are all
+welcome: open an [issue](https://github.com/Alin1233/AD1259-Vlach-Culture/issues) or send a
+pull request. Troops, gear, names, bonuses and settlements all live in
+`tools/vlach.config.psd1`, so many changes need no programming: edit it, run
+`build.ps1 -Generate`, and make sure the tests pass.
 
 ## Credits
 
