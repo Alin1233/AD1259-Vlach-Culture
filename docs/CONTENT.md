@@ -12,20 +12,77 @@ Everything the submod adds or changes. Source of truth: `tools/vlach.config.psd1
 | Colours | `#830808` dark red / `#F4CA14` gold (the AD1259 Vlach clan banner) |
 | Culture banner | banner of the clan *Vlachs of Muntenia and Oltenia* |
 | Start position | Giurgiu (747, 1011) |
-| Backstory group | Empire-style narrative (same as Bulgaria in AD1259) |
-| Character-creation art | Bulgaria's four parallax layers |
+| Backstory group | Empire-style narrative mechanics (same as Bulgaria), with full Vlach texts (`vlach_charcreation_strings.xml`) |
+| Character-creation art | Custom atlas (`GUI/Textures/vlach_culture_art.png`): 1358 *Chronicon Pictum* Battle of Posada banner + Cozia Monastery votive fresco card |
 | Parents' names | Radu and Ana |
 | Shared with Bulgaria | townsfolk, militia, villagers, caravans, tournament teams, mercenaries, clan banner icons, default policies |
 
-### Bonuses
+### Cultural traits
 
-| Bonus | Feat id | Flavour |
+Custom Vlach `FeatObject`s registered by `VlachCulturalFeats` (three positive traits, matching AD1259's balance across all playable cultures):
+
+| Trait | Feat id | Effect |
 |---|---|---|
-| Faster party movement in forests | `battanian_forest_speed` | Carpathian forests |
-| Cheaper mounted recruits | `khuzait_cheaper_recruits_mounted` | Vlach light horse |
-| More animal production in villages | `khuzait_increased_animal_production` | Transhumant shepherds |
+| Carpathian Guides | `vlach_carpathian_guides` | 50% less speed penalty and 15% sight range bonus in forests |
+| Vlach Light Horse and Pass Guards | `vlach_frontier_horsemen` | 10% cheaper recruiting and upgrading mounted and ranged troops |
+| Transhumant Shepherds | `vlach_transhumant_flocks` | 25% production bonus to horse, mule, cow and sheep in villages owned by Vlach rulers |
 
-Only existing feat ids can be used; the exact percentages are those of the base game.
+### Character-creation artwork
+
+Packed into `Module/GUI/Textures/vlach_culture_art.png` (2048x1024 RGBA) from two public-domain Wikimedia Commons works:
+
+- **Culture banner (`vlach_4`):** *Battle of Posada (1330)* from the *Chronicon Pictum* (*Képes Krónika*, compiled c. 1358 by Mark of Kalt; illuminated c. 1358–1370 in a Hungarian royal workshop). Caveats: the battle took place 71 years after 1259, the knights' armour reflects 1350s–1360s Angevin-Hungarian fashion, and the Vlach mountain fighters in sheepskins and tall fur caps are drawn from the Hungarian court's perspective.
+- **Culture card (`vlach`):** Votive fresco of Voivode Mircea the Elder and his son Mihail in the nave of Cozia Monastery (original church built 1387–1388 and painted c. 1390–1391). Caveat: the nave wall bearing the votive portrait was repainted in 1707 under Constantin Brâncoveanu (Preda Zugravul's workshop), so while the composition follows the late-14th-century prototype, the visible paint layer is early-18th-century Brâncovenesc work.
+
+### Character-creation texts
+
+`Module/ModuleData/vlach_charcreation_strings.xml`, applied only when `vlach` is selected (mechanics, skills, attributes, traits, focus points and gear are unchanged):
+
+| Stage | Vanilla id | Vanilla option | Vlach replacement |
+|---|---|---|---|
+| Family | `empire_lanlord_option` | A landlord's retainers | A boyar's retainers |
+| Family | `empire_merchant_option` | Urban merchants | Danube market traders |
+| Family | `empire_farmer_option` | Freeholders | Free village ploughmen |
+| Family | `empire_artisan_option` | Urban artisans | Market-town craftsmen |
+| Family | `empire_hunter_option` | Foresters | Carpathian foresters |
+| Family | `empire_vagabond_option` | Urban vagabonds | River-town drifters |
+| Childhood | `childhood_leadership_option` | your leadership skills. | your lead among the children. |
+| Childhood | `childhood_brawn_option` | your brawn. | your brawn. |
+| Childhood | `childhood_detail_option` | your attention to detail. | your sharp eye and quick feet. |
+| Childhood | `childhood_smart_option` | your aptitude for numbers. | your head for figures. |
+| Childhood | `childhood_leader_option` | your way with people. | your way with people. |
+| Childhood | `childhood_horse_option` | your skill with horses. | your skill with horses. |
+| Adolescence (rural) | `education_herder_option` | herded the sheep. | drove flocks to the summer pastures. |
+| Adolescence (rural) | `education_smith_option` | worked in the village smithy. | worked at the valley smithy. |
+| Adolescence (rural) | `education_engineer_option` | repaired projects. | mended timber and ditches. |
+| Adolescence (rural) | `education_doctor_option` | gathered herbs in the wild. | gathered herbs in the hills. |
+| Adolescence (rural) | `education_hunter_option` | hunted small game. | tracked game in the woods. |
+| Adolescence (rural) | `education_merchant_option` | sold product at the market. | hauled goods to the fair. |
+| Adolescence (urban) | `education_watcher_option` | watched the militia training. | watched the town garrison drill. |
+| Adolescence (urban) | `education_ganger_option` | hung out with the gangs in the alleys. | ran with rough crowds by the wharves. |
+| Adolescence (urban) | `education_docker_option` | helped at building sites. | worked at the wharves and yards. |
+| Adolescence (urban) | `education_marketer_option` | worked in the markets and caravanserais. | worked at the market stalls and inns. |
+| Adolescence (urban) | `education_tutor_option` | studied with your private tutor. | studied with a monastery scribe. |
+| Adolescence (urban) | `education_horser_option` | cared for the horses. | tended the town stables. |
+| Youth | `youth_staff_first_option` | joined a commander's staff. | served in a voivode's household. |
+| Youth | `youth_guard_empire_register_option` | stood guard with the garrisons. | stood watch in a border fortress. |
+| Youth | `youth_rider_high_register_option` | rode with the scouts. | rode with the light horse. |
+| Youth | `youth_infantry_option` | trained with the infantry. | mustered with the spearmen. |
+| Youth | `youth_skirmisher_option` | joined the skirmishers. | fought with the mountain skirmishers. |
+| Youth | `youth_envoys_guard_first_option` | served in an envoy's entourage | rode in an envoy's escort. |
+| Adulthood (both) | `adulthood_defeated_enemy_option` | you defeated an enemy in battle. | you cut down an enemy champion. |
+| Adulthood (rural) | `adulthood_manhunt_option` | you led a successful manhunt. | you tracked down livestock raiders. |
+| Adulthood (urban) | `adulthood_caravan_leader_option` | you led a caravan. | you led a trade train over the passes. |
+| Adulthood (urban) | `adulthood_workshop_option` | you invested some money in a workshop. | you set up a town workshop. |
+| Adulthood (rural) | `adulthood_investor_option` | you invested some money in land. | you cleared and sold valley land. |
+| Adulthood (rural) | `adulthood_hunter_option` | you hunted a dangerous animal. | you slew a great Carpathian bear. |
+| Adulthood (urban) | `adulthood_siege_survivor_option` | you survived a siege. | you held the ramparts in a raid. |
+| Adulthood (rural) | `adulthood_escapade_high_register_option` | you had a famous escapade in town. | you survived a notorious brawl in town. |
+| Adulthood (urban) | `adulthood_escapade_low_register_option` | you had a famous escapade. | you escaped a famous scrape. |
+| Adulthood (both) | `adulthood_nice_person_option` | you treated people well. | you earned your neighbours' trust. |
+| Starting Age | `age_selection_*_option` (20 / 30 / 40 / 50) | Vanilla age descriptions | Vlach age descriptions (numeric labels unchanged) |
+| StoryMode Escape | `escape_*_option` (6 options) | Vanilla Calradia escape options | Danube / Tatar raid escape options (if Campaign mode is started) |
+| Review | `ReviewPageDescription` | Calradia adventure summary | Carpathians and lower Danube summary |
 
 ### Names
 

@@ -124,9 +124,9 @@
 			<name name="{=ad1259vlach_clan_17}Lotreni" />
 		</clan_names>
 		<cultural_feats>
-			<feat id="battanian_forest_speed" />
-			<feat id="khuzait_cheaper_recruits_mounted" />
-			<feat id="khuzait_increased_animal_production" />
+			<feat id="vlach_carpathian_guides" />
+			<feat id="vlach_frontier_horsemen" />
+			<feat id="vlach_transhumant_flocks" />
 		</cultural_feats>
 		<possible_clan_banner_icon_ids>
 			<icon id="112" />

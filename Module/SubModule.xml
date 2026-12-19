@@ -2,7 +2,7 @@
 <Module>
 	<Name value="AD1259 - Vlach Culture"/>
 	<Id value="AD1259_Vlach"/>
-	<Version value="v1.3.0"/>
+	<Version value="v1.3.1"/>
 	<DefaultModule value="false"/>
 	<ModuleCategory value="Singleplayer"/>
 	<Official value="false"/>
@@ -11,6 +11,7 @@
 	     extends AD1259's culture lists. Built and tested against AD1259 v1.5.7 on
 	     Bannerlord v1.5.7. -->
 	<DependedModules>
+		<DependedModule Id="Bannerlord.Harmony" Optional="false"/>
 		<DependedModule Id="Native" Optional="false"/>
 		<DependedModule Id="SandBoxCore" Optional="false"/>
 		<DependedModule Id="Sandbox" Optional="false"/>
@@ -50,6 +51,13 @@
 		</XmlNode>
 		<XmlNode>
 			<XmlName id="GameText" path="vlach_wanderer_strings"/>
+			<IncludedGameTypes>
+				<GameType value="Campaign"/>
+				<GameType value="CustomGame"/>
+			</IncludedGameTypes>
+		</XmlNode>
+		<XmlNode>
+			<XmlName id="GameText" path="vlach_charcreation_strings"/>
 			<IncludedGameTypes>
 				<GameType value="Campaign"/>
 				<GameType value="CustomGame"/>

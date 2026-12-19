@@ -7,26 +7,30 @@ lands of the AD1259 map Vlach notables, nobles and recruits.
 The Vlach clans stay vassals of the Kingdom of Bulgaria and every settlement keeps its owner.
 
 **Download on Nexus Mods: [AD1259 - Vlach Culture](https://www.nexusmods.com/mountandblade2bannerlord/mods/14624)**
-(this repository holds the source code; releases are published only on Nexus). Nexus still has
-v1.2.0: v1.3.0 is in this repository only, until it is uploaded (build it with `build.ps1`).
+(this repository holds the source code; releases are published only on Nexus).
 
 | | |
 |---|---|
 | Module id | `AD1259_Vlach` (folder `Modules\AD1259_Vlach`) |
-| Version | v1.3.0 |
+| Version | v1.3.1 |
 | Requires | Anno Domini 1259 **v1.5.7** and its required mods |
 | Built for | Bannerlord v1.5.7 |
 | Save games | **New campaign required.** Do not add it to, or remove it from, an existing save. |
 
 ## Features
 
-- **Playable at character creation.** "Vlach" appears in AD1259's culture list, with its own
-  description, culture art (shared with Bulgaria), Romanian parents' names and the Bulgarian /
-  Byzantine-style backstory options that AD1259 uses for Bulgaria.
-- **Culture bonuses**
-  - *Carpathian forests*: faster party movement in forests (`battanian_forest_speed`)
-  - *Vlach light horse*: cheaper mounted recruits (`khuzait_cheaper_recruits_mounted`)
-  - *Transhumant shepherds*: more animal production in villages (`khuzait_increased_animal_production`)
+- **Playable at character creation.** "Vlach" appears in AD1259's culture list with its own
+  description, custom medieval Vlach artwork (1358 *Chronicon Pictum* Battle of Posada banner
+  and Cozia Monastery votive fresco card), Romanian parents' names, and full 1250s Vlach
+  backstory texts across every character-creation stage (keeping AD1259's Empire-group skills
+  and gear, and leaving other cultures untouched).
+- **Custom Vlach cultural traits**
+  - *Carpathian Guides* (`vlach_carpathian_guides`): 50% less speed penalty and 15% sight range
+    bonus in forests
+  - *Vlach Light Horse and Pass Guards* (`vlach_frontier_horsemen`): 10% cheaper recruiting and
+    upgrading mounted and ranged troops
+  - *Transhumant Shepherds* (`vlach_transhumant_flocks`): 25% production bonus to horse, mule,
+    cow and sheep in villages owned by Vlach rulers
 - **Vlach troop tree** (19 troops) with its own gear and skills, based on 13th-century Vlach
   warfare: peasant levies with fur caps and sheepskins, spearmen with javelins, axemen, archers
   and *plăieşi* (mountain-pass guards), Cuman-style horse archers, and a noble line of *viteji*,
@@ -105,8 +109,10 @@ with the prefix `[AD1259_Vlach]`. A healthy start shows:
 
 ```
 [AD1259_Vlach] Registered culture 'vlach' with AD1259 (AllCultureIds, CulturesWithOwnEquipmentsIds, EmpireCultureIds).
+[AD1259_Vlach] Applied 2 Harmony patch(es) for Vlach character-creation texts.
+[AD1259_Vlach] Applied 6 Harmony patch(es) for Vlach cultural feats.
+[AD1259_Vlach] Loaded 5 custom character-creation sprite(s) for 'vlach'.
 [AD1259_Vlach] Added 4 character-creation art style(s) for 'vlach'.
-[AD1259_Vlach] Added 5 culture sprite alias(es) for 'vlach'.
 ```
 
 If registration fails (usually a different AD1259 version), a red message appears on the main
@@ -171,6 +177,9 @@ pull request. Troops, gear, names, bonuses and settlements all live in
   Armoury, Templar Armor / Equipment. No assets are redistributed; only their ids are used.
 - Historical names follow the 1247 Diploma of the Knights Hospitaller (Seneslau, Litovoi,
   Ioan, Farcaş) and the later Wallachian and Moldavian dynasties.
+- Character-creation culture artwork uses two public-domain medieval works from Wikimedia
+  Commons: the 1358 *Chronicon Pictum* illumination of the Battle of Posada (1330), and the
+  Cozia Monastery votive fresco of Voivode Mircea the Elder and Mihail.
 
 ## License
 

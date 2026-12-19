@@ -23,6 +23,9 @@
          style on a real Gauntlet brush (run in a child process)
      11. the sources also compile with the .NET Framework compiler (C# 5)
      12. the companions are complete (all backstory strings, sensible gear and skills)
+     13. Vlach character-creation texts are complete, valid against v1.5.7, and patched cleanly
+     14. custom Vlach character-creation artwork atlas and sprites are valid
+     15. custom Vlach cultural traits register and patch cleanly
 
     Exit code 0 when all checks pass, 1 otherwise.
 
@@ -149,6 +152,8 @@ Invoke-Check '2. SubModule.xml declares every data file, the DLL and its entry t
     $dep = $sm.SelectSingleNode("/Module/DependedModules/DependedModule[@Id='AD1259']")
     if (-not $dep) { 'AD1259 is not a DependedModule' }
     elseif ($dep.GetAttribute('DependentVersion') -ne $cfg.Ad1259Version) { "DependentVersion is not $($cfg.Ad1259Version)" }
+    $harmDep = $sm.SelectSingleNode("/Module/DependedModules/DependedModule[@Id='Bannerlord.Harmony']")
+    if (-not $harmDep) { 'Bannerlord.Harmony is not a DependedModule' }
     $declared = @{}
     foreach ($x in $sm.SelectNodes('/Module/Xmls/XmlNode/XmlName')) {
         $p = $x.GetAttribute('path'); $declared["$p.xml"] = $true
@@ -459,11 +464,12 @@ Invoke-Check '8. Culture is complete' {
     if (-not $cu) { 'culture vlach missing'; return }
     if ($cu.GetAttribute('is_main_culture') -ne 'true') { 'not a main (playable) culture' }
 
-    # Feats must be real: the set used by AD1259 and vanilla cultures.
+    # Feats must be real: vanilla/AD1259 feats or custom Vlach feats registered by the DLL.
     $knownFeats = @{}
     foreach ($f in @(Get-ChildItem (Join-Path $adData 'spcultures') -Filter *.xml) + @(Get-ChildItem (Join-Path $GameDir 'Modules\SandBoxCore\ModuleData') -Filter 'spcultures*.xml')) {
         foreach ($x in (Read-XmlFile $f.FullName).SelectNodes('//cultural_feats/feat')) { $knownFeats[$x.GetAttribute('id')] = $true }
     }
+    foreach ($vf in 'vlach_carpathian_guides', 'vlach_transhumant_flocks', 'vlach_frontier_horsemen') { $knownFeats[$vf] = $true }
     $feats = @($cu.SelectNodes('cultural_feats/feat') | ForEach-Object { $_.GetAttribute('id') })
     if ($feats.Count -ne 3) { "expected 3 feats, found $($feats.Count)" }
     foreach ($f in $feats) { if (-not $knownFeats.ContainsKey($f)) { "unknown feat $f" } }
@@ -645,8 +651,10 @@ Invoke-Check '11. Sources compile with the .NET Framework compiler (C# 5 fallbac
     if (-not (Test-Path $csc)) { return }   # nothing to verify on this machine
     $tmp = Join-Path ([IO.Path]::GetTempPath()) ('ad1259vlach_fw_' + [guid]::NewGuid().ToString('N') + '.dll')
     $refs = 'TaleWorlds.MountAndBlade', 'TaleWorlds.Library', 'TaleWorlds.Core', 'TaleWorlds.Engine', 'TaleWorlds.Engine.GauntletUI',
-            'TaleWorlds.GauntletUI', 'TaleWorlds.TwoDimension', 'TaleWorlds.ObjectSystem', 'TaleWorlds.Localization', 'TaleWorlds.DotNet', 'TaleWorlds.InputSystem' |
+            'TaleWorlds.GauntletUI', 'TaleWorlds.TwoDimension', 'TaleWorlds.ObjectSystem', 'TaleWorlds.Localization', 'TaleWorlds.DotNet',
+            'TaleWorlds.InputSystem', 'TaleWorlds.CampaignSystem', 'TaleWorlds.ModuleManager' |
             ForEach-Object { "/reference:$(Join-Path $gameBin "$_.dll")" }
+    $refs += "/reference:$(Join-Path $GameDir 'Modules\Bannerlord.Harmony\bin\Win64_Shipping_Client\0Harmony.dll')"
     $refs += "/reference:$(Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\netstandard.dll')"
     $src = Get-ChildItem (Join-Path $repo 'src\AD1259.Vlach') -Recurse -Filter *.cs | Select-Object -ExpandProperty FullName
     $output = & $csc /nologo /target:library /warnaserror+ "/out:$tmp" @refs @src 2>&1
@@ -695,6 +703,414 @@ Invoke-Check '12. Companions are complete' {
     }
     foreach ($sid in $strings.Keys) { if (-not $known.ContainsKey($sid)) { "string $sid belongs to no companion" } }
     if ($npcs.Count -ne @($cfg.Wanderers).Count) { "expected $(@($cfg.Wanderers).Count) companions, found $($npcs.Count)" }
+}
+
+# ---------------------------------------------------------------------------------
+Invoke-Check '13. Vlach character-creation texts are complete, valid against v1.5.7, and patched cleanly' {
+    $ccFile = Join-Path $data 'vlach_charcreation_strings.xml'
+    if (-not (Test-Path $ccFile)) { "missing $ccFile"; return }
+    $doc = Read-XmlFile $ccFile
+    $xmlStrings = @{}
+    $locIds = @{}
+    foreach ($x in $doc.SelectNodes('/strings/string')) {
+        $id = $x.GetAttribute('id')
+        $text = $x.GetAttribute('text')
+        if ($xmlStrings.ContainsKey($id)) { "duplicate string id '$id'" }
+        $xmlStrings[$id] = $text
+        if ($text -notmatch '^\{=(ad1259vlach_cc_[a-z0-9_]+)\}(.+)$') {
+            "string '$id' must have a non-empty {=ad1259vlach_cc_...} localisation id"
+            continue
+        }
+        $locId = $Matches[1]
+        $body = $Matches[2]
+        if ($locIds.ContainsKey($locId)) { "duplicate localisation id '$locId' (on '$id' and '$($locIds[$locId])')" }
+        $locIds[$locId] = $id
+        # Strip explicit Byzantine/Latin Empire names before checking forbidden terms.
+        $cleaned = $body -replace '\b(Byzantine|Latin)\s+Empire\b', ''
+        foreach ($bad in 'Calradia', 'Empire', 'Imperial', 'legion') {
+            if ($cleaned -match "\b$bad") { "string '$id' contains forbidden term '$bad': $body" }
+        }
+    }
+
+    $probe = Join-Path ([IO.Path]::GetTempPath()) ('ad1259vlach_cc_' + [guid]::NewGuid().ToString('N') + '.ps1')
+    @'
+param($GameDir, $GameBin, $VlachDll, $CcStringsXml)
+$ErrorActionPreference = 'Stop'
+$harmonyDir = Join-Path $GameDir 'Modules\Bannerlord.Harmony\bin\Win64_Shipping_Client'
+$storyDir = Join-Path $GameDir 'Modules\StoryMode\bin\Win64_Shipping_Client'
+$dirs = @($GameBin, $harmonyDir, $storyDir, (Split-Path $VlachDll))
+$resolving = @{}
+[AppDomain]::CurrentDomain.add_AssemblyResolve({ param($s, $e)
+    $n = ($e.Name -split ',')[0]
+    if ($resolving.ContainsKey($n)) { return $null }
+    $resolving[$n] = $true
+    try { foreach ($d in $dirs) { $p = Join-Path $d "$n.dll"; if (Test-Path $p) { return [Reflection.Assembly]::LoadFrom($p) } }; return $null }
+    finally { $resolving.Remove($n) }
+}.GetNewClosure())
+
+$core = [Reflection.Assembly]::LoadFrom((Join-Path $GameBin 'TaleWorlds.Core.dll'))
+$cs = [Reflection.Assembly]::LoadFrom((Join-Path $GameBin 'TaleWorlds.CampaignSystem.dll'))
+$loc = [Reflection.Assembly]::LoadFrom((Join-Path $GameBin 'TaleWorlds.Localization.dll'))
+$story = [Reflection.Assembly]::LoadFrom((Join-Path $storyDir 'StoryMode.dll'))
+$harm = [Reflection.Assembly]::LoadFrom((Join-Path $harmonyDir '0Harmony.dll'))
+$vl = [Reflection.Assembly]::LoadFrom($VlachDll)
+
+# Extract all ldstr literals from CharacterCreationCampaignBehavior and StoryModeCharacterCreationCampaignBehavior.
+$ilHelper = @(
+    'using System;'
+    'using System.Collections.Generic;'
+    'using System.Reflection;'
+    'using System.Reflection.Emit;'
+    'public static class IlStringScan {'
+    '    private static readonly OpCode[] S = new OpCode[256], M = new OpCode[256];'
+    '    static IlStringScan() {'
+    '        foreach (FieldInfo f in typeof(OpCodes).GetFields(BindingFlags.Public | BindingFlags.Static)) {'
+    '            if (f.FieldType != typeof(OpCode)) continue;'
+    '            OpCode op = (OpCode)f.GetValue(null);'
+    '            ushort v = (ushort)op.Value;'
+    '            if (v < 256) S[v] = op; else if ((v & 0xFF00) == 0xFE00) M[v & 0xFF] = op;'
+    '        }'
+    '    }'
+    '    public static HashSet<string> CollectStrings(Type t) {'
+    '        var set = new HashSet<string>(StringComparer.Ordinal);'
+    '        foreach (MethodInfo m in t.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)) {'
+    '            MethodBody body = m.GetMethodBody();'
+    '            if (body == null) continue;'
+    '            byte[] il = body.GetILAsByteArray();'
+    '            Module mod = m.Module;'
+    '            int i = 0;'
+    '            while (i < il.Length) {'
+    '                byte b = il[i++];'
+    '                OpCode op = b == 0xFE ? M[il[i++]] : S[b];'
+    '                switch (op.OperandType) {'
+    '                    case OperandType.InlineNone: break;'
+    '                    case OperandType.ShortInlineBrTarget: case OperandType.ShortInlineI: case OperandType.ShortInlineVar: i += 1; break;'
+    '                    case OperandType.InlineVar: i += 2; break;'
+    '                    case OperandType.InlineBrTarget: case OperandType.InlineI: case OperandType.ShortInlineR: case OperandType.InlineSig:'
+    '                    case OperandType.InlineMethod: case OperandType.InlineField: case OperandType.InlineType: case OperandType.InlineTok: i += 4; break;'
+    '                    case OperandType.InlineI8: case OperandType.InlineR: i += 8; break;'
+    '                    case OperandType.InlineString:'
+    '                        set.Add(mod.ResolveString(BitConverter.ToInt32(il, i)));'
+    '                        i += 4; break;'
+    '                    case OperandType.InlineSwitch: i += 4 + 4 * BitConverter.ToInt32(il, i); break;'
+    '                }'
+    '            }'
+    '        }'
+    '        return set;'
+    '    }'
+    '}'
+) -join "`n"
+Add-Type -TypeDefinition $ilHelper
+
+$ccStrings = [IlStringScan]::CollectStrings($cs.GetType('TaleWorlds.CampaignSystem.CampaignBehaviors.CharacterCreationCampaignBehavior'))
+$smStrings = [IlStringScan]::CollectStrings($story.GetType('StoryMode.GameComponents.CampaignBehaviors.StoryModeCharacterCreationCampaignBehavior'))
+
+$cct = $vl.GetType('AD1259Vlach.CharacterCreationTexts')
+$menuMap = $cct.GetField('MenuMappings').GetValue($null)
+$optMap = $cct.GetField('OptionMappings').GetValue($null)
+
+$referencedXmlIds = New-Object 'System.Collections.Generic.HashSet[string]'
+foreach ($extra in 'ReviewSandboxStringId', 'ReviewStoryStringId', 'YouthMaleDescStringId', 'YouthFemaleDescStringId') {
+    [void]$referencedXmlIds.Add($cct.GetField($extra).GetValue($null))
+}
+foreach ($kv in $menuMap.GetEnumerator()) {
+    $mid = $kv.Key
+    if (-not $ccStrings.Contains($mid) -and -not $smStrings.Contains($mid)) { "ERR|mapped menu '$mid' not found in v1.5.7 CharacterCreationCampaignBehavior or StoryMode" }
+    if ($kv.Value.TitleId) { [void]$referencedXmlIds.Add($kv.Value.TitleId) }
+    if ($kv.Value.DescriptionId) { [void]$referencedXmlIds.Add($kv.Value.DescriptionId) }
+}
+foreach ($kv in $optMap.GetEnumerator()) {
+    $oid = $kv.Key
+    if (-not $ccStrings.Contains($oid) -and -not $smStrings.Contains($oid)) { "ERR|mapped option '$oid' not found in v1.5.7 CharacterCreationCampaignBehavior or StoryMode" }
+    if ($kv.Value.TitleId) { [void]$referencedXmlIds.Add($kv.Value.TitleId) }
+    if ($kv.Value.DescriptionId) { [void]$referencedXmlIds.Add($kv.Value.DescriptionId) }
+}
+foreach ($rid in $referencedXmlIds) { "REF|$rid" }
+
+# Load vlach_charcreation_strings.xml into a real GameTextManager and initialize GameTexts.
+$gtm = New-Object TaleWorlds.Core.GameTextManager
+$xmlDoc = New-Object System.Xml.XmlDocument
+$xmlDoc.Load($CcStringsXml)
+$gtm.GetType().GetMethod('LoadFromXML', [Reflection.BindingFlags]'NonPublic,Instance').Invoke($gtm, @($xmlDoc.PSObject.BaseObject)) | Out-Null
+[TaleWorlds.Core.GameTexts]::Initialize($gtm)
+
+# Verify Harmony patching succeeds with 2 patches and 0 problems.
+$hInst = New-Object HarmonyLib.Harmony 'AD1259.Vlach.TestCC'
+$problems = New-Object 'System.Collections.Generic.List[string]'
+$patchCount = $cct.GetMethod('Patch').Invoke($null, @($hInst.PSObject.BaseObject, $problems.PSObject.BaseObject))
+if ($patchCount -ne 2 -or $problems.Count -ne 0) { "ERR|CharacterCreationTexts.Patch returned $patchCount with $($problems.Count) problem(s): $($problems -join '; ')" }
+
+# Build real CharacterCreationManager, CharacterCreationContent, NarrativeMenus and NarrativeMenuOptions.
+$mgrType = $cs.GetType('TaleWorlds.CampaignSystem.CharacterCreationContent.CharacterCreationManager')
+$cntType = $cs.GetType('TaleWorlds.CampaignSystem.CharacterCreationContent.CharacterCreationContent')
+$menuType = $cs.GetType('TaleWorlds.CampaignSystem.CharacterCreationContent.NarrativeMenu')
+$optType = $cs.GetType('TaleWorlds.CampaignSystem.CharacterCreationContent.NarrativeMenuOption')
+$cuType = $cs.GetType('TaleWorlds.CampaignSystem.CultureObject')
+
+$mgr = [Runtime.Serialization.FormatterServices]::GetUninitializedObject($mgrType)
+$cnt = [Runtime.Serialization.FormatterServices]::GetUninitializedObject($cntType)
+$origReview = New-Object TaleWorlds.Localization.TextObject '{=W6pKpEoT}You prepare to set off for a grand adventure in Calradia!'
+$cnt.ChangeReviewPageDescription($origReview)
+
+$menusList = New-Object 'TaleWorlds.Library.MBList`1[TaleWorlds.CampaignSystem.CharacterCreationContent.NarrativeMenu]'
+$mgrType.GetField('_narrativeMenus', [Reflection.BindingFlags]'NonPublic,Instance').SetValue($mgr, $menusList)
+$mgrType.GetField('<CharacterCreationContent>k__BackingField', [Reflection.BindingFlags]'NonPublic,Instance').SetValue($mgr, $cnt)
+
+$menuCtor = $menuType.GetConstructors()[0]
+$optCtor = $optType.GetConstructors()[0]
+$origByMenu = @{}
+$origByOpt = @{}
+$firstMenu = $null
+foreach ($kv in $menuMap.GetEnumerator()) {
+    if ($kv.Key -eq 'narrative_escape_menu') { continue } # test Sandbox flow first
+    $ot = New-Object TaleWorlds.Localization.TextObject ("ORIG_TITLE_" + $kv.Key)
+    $od = New-Object TaleWorlds.Localization.TextObject ("ORIG_DESC_" + $kv.Key)
+    $m = $menuCtor.Invoke([object[]]@($kv.Key, '', '', $ot.PSObject.BaseObject, $od.PSObject.BaseObject, $null, $null))
+    $menusList.Add($m)
+    $origByMenu[$kv.Key] = @($ot.ToString(), $od.ToString())
+    if (-not $firstMenu) { $firstMenu = $m }
+}
+foreach ($kv in $optMap.GetEnumerator()) {
+    $ot = New-Object TaleWorlds.Localization.TextObject $(if ($kv.Key -like 'age_selection_*') { '{=!}30' } else { "ORIG_OPT_TITLE_" + $kv.Key })
+    $od = New-Object TaleWorlds.Localization.TextObject ("ORIG_OPT_DESC_" + $kv.Key)
+    $o = $optCtor.Invoke([object[]]@($kv.Key, $ot.PSObject.BaseObject, $od.PSObject.BaseObject, $null, $null, $null, $null))
+    $firstMenu.AddNarrativeMenuOption($o)
+    $origByOpt[$kv.Key] = @($ot.ToString(), $od.ToString())
+}
+
+$vlachCu = [Runtime.Serialization.FormatterServices]::GetUninitializedObject($cuType)
+$vlachCu.StringId = 'vlach'
+$bulgCu = [Runtime.Serialization.FormatterServices]::GetUninitializedObject($cuType)
+$bulgCu.StringId = 'bulgaria'
+$setSelCu = $cntType.GetField('<SelectedCulture>k__BackingField', [Reflection.BindingFlags]'NonPublic,Instance')
+$apply = $cct.GetMethod('Apply')
+
+# 1) Select vlach -> every mapped menu/option/review changes to Vlach text; age title stays '30'.
+$setSelCu.SetValue($cnt, $vlachCu)
+[void]$apply.Invoke($null, [object[]]@($mgr.PSObject.BaseObject))
+if ($cnt.ReviewPageDescription.ToString() -match 'Calradia' -or $cnt.ReviewPageDescription.ToString() -notmatch 'Carpathians') {
+    "ERR|vlach ReviewPageDescription was not replaced: $($cnt.ReviewPageDescription)"
+}
+foreach ($m in $menusList) {
+    if ($m.Title.ToString() -eq $origByMenu[$m.StringId][0]) { "ERR|vlach menu '$($m.StringId)' title not replaced" }
+    if ($m.Description.ToString() -eq $origByMenu[$m.StringId][1]) { "ERR|vlach menu '$($m.StringId)' description not replaced" }
+}
+foreach ($o in $firstMenu.CharacterCreationMenuOptions) {
+    if ($o.DescriptionText.ToString() -eq $origByOpt[$o.StringId][1]) { "ERR|vlach option '$($o.StringId)' description not replaced" }
+    if ($o.StringId -like 'age_selection_*') {
+        if ($o.Text.ToString() -ne '30') { "ERR|age option '$($o.StringId)' numeric title was overwritten: $($o.Text)" }
+    } elseif ($o.Text.ToString() -eq $origByOpt[$o.StringId][0]) {
+        "ERR|vlach option '$($o.StringId)' title not replaced"
+    }
+}
+
+# 2) Switch to bulgaria -> every menu/option/review restores verbatim to original vanilla text.
+$setSelCu.SetValue($cnt, $bulgCu)
+[void]$apply.Invoke($null, [object[]]@($mgr.PSObject.BaseObject))
+if ($cnt.ReviewPageDescription.ToString() -ne $origReview.ToString()) {
+    "ERR|bulgaria ReviewPageDescription was not restored: $($cnt.ReviewPageDescription)"
+}
+foreach ($m in $menusList) {
+    if ($m.Title.ToString() -ne $origByMenu[$m.StringId][0] -or $m.Description.ToString() -ne $origByMenu[$m.StringId][1]) {
+        "ERR|bulgaria menu '$($m.StringId)' was not restored"
+    }
+}
+foreach ($o in $firstMenu.CharacterCreationMenuOptions) {
+    if ($o.Text.ToString() -ne $origByOpt[$o.StringId][0] -or $o.DescriptionText.ToString() -ne $origByOpt[$o.StringId][1]) {
+        "ERR|bulgaria option '$($o.StringId)' was not restored"
+    }
+}
+
+# 3) Switch back to vlach -> re-applies cleanly.
+$setSelCu.SetValue($cnt, $vlachCu)
+[void]$apply.Invoke($null, [object[]]@($mgr.PSObject.BaseObject))
+if ($cnt.ReviewPageDescription.ToString() -notmatch 'Carpathians') { "ERR|vlach re-apply after bulgaria failed" }
+
+# 4) StoryMode flow: adding narrative_escape_menu switches review description to StoryMode variant and replaces escape menu.
+$escOrigTitle = New-Object TaleWorlds.Localization.TextObject 'ORIG_TITLE_escape'
+$escOrigDesc = New-Object TaleWorlds.Localization.TextObject 'ORIG_DESC_escape'
+$escMenu = $menuCtor.Invoke([object[]]@('narrative_escape_menu', '', '', $escOrigTitle.PSObject.BaseObject, $escOrigDesc.PSObject.BaseObject, $null, $null))
+$menusList.Add($escMenu)
+[void]$apply.Invoke($null, [object[]]@($mgr.PSObject.BaseObject))
+if ($escMenu.Description.ToString() -eq 'ORIG_DESC_escape' -or $cnt.ReviewPageDescription.ToString() -notmatch 'brother') {
+    "ERR|StoryMode escape menu or review description not applied: $($cnt.ReviewPageDescription)"
+}
+$setSelCu.SetValue($cnt, $bulgCu)
+[void]$apply.Invoke($null, [object[]]@($mgr.PSObject.BaseObject))
+if ($escMenu.Description.ToString() -ne 'ORIG_DESC_escape' -or $cnt.ReviewPageDescription.ToString() -ne $origReview.ToString()) {
+    "ERR|StoryMode escape menu or review description not restored for bulgaria"
+}
+"OK|cc"
+'@ | Set-Content -Path $probe -Encoding UTF8
+    try {
+        $lines = & powershell -NoProfile -ExecutionPolicy Bypass -File $probe -GameDir $GameDir -GameBin $gameBin `
+            -VlachDll (Join-Path $ModuleDir 'bin\Win64_Shipping_Client\AD1259.Vlach.dll') -CcStringsXml $ccFile 2>&1
+        $refs = @{}
+        $ok = $false
+        foreach ($l in $lines) {
+            $s = "$l"
+            if ($s -like 'ERR|*') { $s.Substring(4) }
+            elseif ($s -like 'REF|*') { $refs[$s.Substring(4)] = $true }
+            elseif ($s -eq 'OK|cc') { $ok = $true }
+            elseif ($s -match 'Exception|Error') { "probe error: $s" }
+        }
+        if (-not $ok) { "character-creation probe did not complete: $($lines -join ' / ')" }
+        foreach ($rid in $refs.Keys) {
+            if (-not $xmlStrings.ContainsKey($rid)) { "DLL maps string id '$rid' which is missing from vlach_charcreation_strings.xml" }
+        }
+        foreach ($xid in $xmlStrings.Keys) {
+            if (-not $refs.ContainsKey($xid)) { "string '$xid' in vlach_charcreation_strings.xml is not referenced by CharacterCreationTexts" }
+        }
+    } finally { Remove-Item $probe -ErrorAction SilentlyContinue }
+}
+
+# ---------------------------------------------------------------------------------
+Invoke-Check '14. Custom Vlach character-creation artwork atlas and sprites are valid' {
+    $atlasPath = Join-Path $ModuleDir 'GUI\Textures\vlach_culture_art.png'
+    if (-not (Test-Path $atlasPath)) { "missing custom art atlas: $atlasPath"; return }
+    Add-Type -AssemblyName System.Drawing
+    $bmp = [System.Drawing.Bitmap]::FromFile($atlasPath)
+    try {
+        if ($bmp.Width -ne 2048 -or $bmp.Height -ne 1024) { "atlas dimensions are $($bmp.Width)x$($bmp.Height), expected 2048x1024" }
+        if ($bmp.GetPixel(476, 420).A -lt 200) { 'Posada banner region appears transparent at center' }
+        if ($bmp.GetPixel(1140, 300).A -lt 200) { 'Cozia card region appears transparent at center' }
+        if ($bmp.GetPixel(1140, 640).A -ne 0) { 'card bottom label strip (y=603..668) should be transparent' }
+        if ($bmp.GetPixel(1350, 8).A -ne 0) { 'empty parallax layer region (1344,0,16,16) should be transparent' }
+    } finally { $bmp.Dispose() }
+
+    $probe = Join-Path ([IO.Path]::GetTempPath()) ('ad1259vlach_art_' + [guid]::NewGuid().ToString('N') + '.ps1')
+    @'
+param($GameBin, $VlachDll)
+$ErrorActionPreference = 'Stop'
+$dirs = @($GameBin, (Split-Path $VlachDll))
+$resolving = @{}
+[AppDomain]::CurrentDomain.add_AssemblyResolve({ param($s, $e)
+    $n = ($e.Name -split ',')[0]
+    if ($resolving.ContainsKey($n)) { return $null }
+    $resolving[$n] = $true
+    try { foreach ($d in $dirs) { $p = Join-Path $d "$n.dll"; if (Test-Path $p) { return [Reflection.Assembly]::LoadFrom($p) } }; return $null }
+    finally { $resolving.Remove($n) }
+}.GetNewClosure())
+[void][Reflection.Assembly]::LoadFrom((Join-Path $GameBin 'TaleWorlds.TwoDimension.dll'))
+[void][Reflection.Assembly]::LoadFrom((Join-Path $GameBin 'TaleWorlds.GauntletUI.dll'))
+$vl = [Reflection.Assembly]::LoadFrom($VlachDll)
+$sd = New-Object TaleWorlds.TwoDimension.SpriteData 'probe'
+$tex = [Runtime.Serialization.FormatterServices]::GetUninitializedObject([TaleWorlds.TwoDimension.Texture])
+$problems = New-Object 'System.Collections.Generic.List[string]'
+$cas = $vl.GetType('AD1259Vlach.CultureArtStyles')
+$n = $cas.GetMethod('RegisterCustomSprites').Invoke($null, @($sd.PSObject.BaseObject, $tex.PSObject.BaseObject, 'vlach', $problems.PSObject.BaseObject))
+if ($n -ne 5 -or $problems.Count -ne 0) { "ERR|RegisterCustomSprites returned $n with $($problems.Count) problem(s): $($problems -join '; ')" }
+foreach ($suf in '', '_1', '_2', '_3', '_4') {
+    $sn = 'CharacterCreation\Culture\vlach' + $suf
+    if (-not $sd.SpriteExists($sn)) { "ERR|missing custom sprite $sn"; continue }
+    $sp = $sd.GetSprite($sn)
+    if ($null -eq $sp.Texture) { "ERR|custom sprite $sn has null Texture (category not loaded?)" }
+}
+$brush = New-Object TaleWorlds.GauntletUI.Brush
+$src = New-Object TaleWorlds.GauntletUI.Style (,[TaleWorlds.GauntletUI.BrushLayer[]]@($brush.Layers))
+$src.DefaultStyle = $brush.DefaultStyle
+$src.Name = 'bulgaria'
+$brush.AddStyle($src)
+$copy = $cas.GetMethod('CopyStyle').Invoke($null, @($brush.PSObject.BaseObject, 'bulgaria', 'vlach'))
+$okAssign = $cas.GetMethod('AssignStyleSprite').Invoke($null, @($copy.PSObject.BaseObject, $sd.PSObject.BaseObject, 'CharacterCreation\Culture\vlach_4'))
+if (-not $okAssign -or -not [object]::ReferenceEquals($copy.GetLayer('Default').Sprite, $sd.GetSprite('CharacterCreation\Culture\vlach_4'))) {
+    'ERR|AssignStyleSprite did not bind vlach_4 sprite to style layer'
+}
+"OK|art"
+'@ | Set-Content -Path $probe -Encoding UTF8
+    try {
+        $lines = & powershell -NoProfile -ExecutionPolicy Bypass -File $probe -GameBin $gameBin `
+            -VlachDll (Join-Path $ModuleDir 'bin\Win64_Shipping_Client\AD1259.Vlach.dll') 2>&1
+        $ok = $false
+        foreach ($l in $lines) {
+            $s = "$l"
+            if ($s -like 'ERR|*') { $s.Substring(4) }
+            elseif ($s -eq 'OK|art') { $ok = $true }
+            elseif ($s -match 'Exception|Error') { "probe error: $s" }
+        }
+        if (-not $ok) { "custom art probe did not complete: $($lines -join ' / ')" }
+    } finally { Remove-Item $probe -ErrorAction SilentlyContinue }
+}
+
+# ---------------------------------------------------------------------------------
+Invoke-Check '15. Custom Vlach cultural traits register and patch cleanly' {
+    $cu = (Read-XmlFile (Join-Path $data 'vlach_generated_culture.xml')).SelectSingleNode("/SPCultures/Culture[@id='vlach']")
+    $cuFeats = @($cu.SelectNodes('cultural_feats/feat') | ForEach-Object { $_.GetAttribute('id') } | Sort-Object)
+    $strDoc = Read-XmlFile (Join-Path $data 'vlach_strings.xml')
+    $strMap = @{}; foreach ($s in $strDoc.SelectNodes('/strings/string')) { $strMap[$s.GetAttribute('id')] = $s.GetAttribute('text') }
+    foreach ($fid in $cuFeats) {
+        $sid = 'str_ad1259vlach_feat_' + ($fid -replace '^vlach_', '')
+        if (-not $strMap.ContainsKey($sid)) { "missing feat description string '$sid' in vlach_strings.xml" }
+        elseif ($strMap[$sid] -notmatch '^\{=ad1259vlach_feat_[a-z0-9_]+\}\S') { "feat string '$sid' lacks localisation id" }
+        elseif ($strMap[$sid] -match 'Khuzait|Battanian|Calradia') { "feat string '$sid' mentions a vanilla faction" }
+    }
+
+    $probe = Join-Path ([IO.Path]::GetTempPath()) ('ad1259vlach_feats_' + [guid]::NewGuid().ToString('N') + '.ps1')
+    @'
+param($GameDir, $GameBin, $VlachDll)
+$ErrorActionPreference = 'Stop'
+$harmonyDir = Join-Path $GameDir 'Modules\Bannerlord.Harmony\bin\Win64_Shipping_Client'
+$dirs = @($GameBin, $harmonyDir, (Split-Path $VlachDll))
+$resolving = @{}
+[AppDomain]::CurrentDomain.add_AssemblyResolve({ param($s, $e)
+    $n = ($e.Name -split ',')[0]
+    if ($resolving.ContainsKey($n)) { return $null }
+    $resolving[$n] = $true
+    try { foreach ($d in $dirs) { $p = Join-Path $d "$n.dll"; if (Test-Path $p) { return [Reflection.Assembly]::LoadFrom($p) } }; return $null }
+    finally { $resolving.Remove($n) }
+}.GetNewClosure())
+
+$os = [Reflection.Assembly]::LoadFrom((Join-Path $GameBin 'TaleWorlds.ObjectSystem.dll'))
+$cs = [Reflection.Assembly]::LoadFrom((Join-Path $GameBin 'TaleWorlds.CampaignSystem.dll'))
+$harm = [Reflection.Assembly]::LoadFrom((Join-Path $harmonyDir '0Harmony.dll'))
+$vl = [Reflection.Assembly]::LoadFrom($VlachDll)
+
+$vf = $vl.GetType('AD1259Vlach.VlachCulturalFeats')
+$featIds = @($vf.GetField('FeatIds').GetValue($null))
+"FEATS|" + (($featIds | Sort-Object) -join ',')
+
+$hInst = New-Object HarmonyLib.Harmony 'AD1259.Vlach.TestFeats'
+$problems = New-Object 'System.Collections.Generic.List[string]'
+$patchCount = $vf.GetMethod('Patch').Invoke($null, @($hInst.PSObject.BaseObject, $problems.PSObject.BaseObject))
+if ($patchCount -ne 6 -or $problems.Count -ne 0) { "ERR|VlachCulturalFeats.Patch returned $patchCount with $($problems.Count) problem(s): $($problems -join '; ')" }
+
+$om = [TaleWorlds.ObjectSystem.MBObjectManager]::Init()
+$regType = $om.GetType().GetMethod('RegisterType', [Reflection.BindingFlags]'Public,Instance').MakeGenericMethod($cs.GetType('TaleWorlds.CampaignSystem.CharacterDevelopment.FeatObject'))
+$regType.Invoke($om, @('FeatObject', 'FeatObjects', [uint32]1, $true, $false)) | Out-Null
+$vf.GetMethod('RegisterAll').Invoke($null, @($om.PSObject.BaseObject)) | Out-Null
+# Idempotent on same ObjectManager and clean across a second ObjectManager (simulating reload/new campaign).
+$firstGuides = $vf.GetProperty('CarpathianGuides').GetValue($null)
+$vf.GetMethod('RegisterAll').Invoke($null, @($om.PSObject.BaseObject)) | Out-Null
+if (-not [object]::ReferenceEquals($firstGuides, $vf.GetProperty('CarpathianGuides').GetValue($null))) { 'ERR|RegisterAll is not idempotent on same ObjectManager' }
+$om2 = [TaleWorlds.ObjectSystem.MBObjectManager]::Init()
+$regType.Invoke($om2, @('FeatObject', 'FeatObjects', [uint32]1, $true, $false)) | Out-Null
+$vf.GetMethod('RegisterAll').Invoke($null, @($om2.PSObject.BaseObject)) | Out-Null
+if ([object]::ReferenceEquals($firstGuides, $vf.GetProperty('CarpathianGuides').GetValue($null))) { 'ERR|RegisterAll reused stale FeatObject from previous ObjectManager' }
+
+foreach ($prop in @(@('CarpathianGuides', 0.5), @('TranshumantFlocks', 0.25), @('FrontierHorsemen', -0.1))) {
+    $fo = $vf.GetProperty($prop[0]).GetValue($null)
+    if ($null -eq $fo) { "ERR|feat property $($prop[0]) is null"; continue }
+    if (-not $fo.IsPositive) { "ERR|feat $($prop[0]) is not positive" }
+    if ([Math]::Abs($fo.EffectBonus - $prop[1]) -gt 0.0001) { "ERR|feat $($prop[0]) EffectBonus is $($fo.EffectBonus), expected $($prop[1])" }
+    if ($fo.Description.ToString() -match 'Khuzait|Battanian|Calradia') { "ERR|feat $($prop[0]) description mentions vanilla faction: $($fo.Description)" }
+}
+"OK|feats"
+'@ | Set-Content -Path $probe -Encoding UTF8
+    try {
+        $lines = & powershell -NoProfile -ExecutionPolicy Bypass -File $probe -GameDir $GameDir -GameBin $gameBin `
+            -VlachDll (Join-Path $ModuleDir 'bin\Win64_Shipping_Client\AD1259.Vlach.dll') 2>&1
+        $ok = $false
+        $dllFeats = ''
+        foreach ($l in $lines) {
+            $s = "$l"
+            if ($s -like 'ERR|*') { $s.Substring(4) }
+            elseif ($s -like 'FEATS|*') { $dllFeats = $s.Substring(6) }
+            elseif ($s -eq 'OK|feats') { $ok = $true }
+            elseif ($s -match 'Exception|Error') { "probe error: $s" }
+        }
+        if (-not $ok) { "cultural feats probe did not complete: $($lines -join ' / ')" }
+        if ($dllFeats -ne ($cuFeats -join ',')) { "culture feats ($($cuFeats -join ',')) differ from DLL VlachCulturalFeats ($dllFeats)" }
+    } finally { Remove-Item $probe -ErrorAction SilentlyContinue }
 }
 
 Write-Host ''

@@ -1,4 +1,4 @@
-# =============================================================================
+﻿# =============================================================================
 #  AD1259 - Vlach Culture : design configuration
 # -----------------------------------------------------------------------------
 #  Every design decision of the submod lives in this file. The generator
@@ -31,12 +31,12 @@
         StartX = '747'
         StartY = '1011'
 
-        # Culture bonuses. Only feat ids that already exist in the game can be
-        # used; these three are also used by other AD1259 cultures.
+        # Custom Vlach cultural traits registered by AD1259Vlach.VlachCulturalFeats
+        # (three positive feats, matching AD1259's balance across all playable cultures).
         Feats = @(
-            'battanian_forest_speed'              # Carpathian forests: faster party movement in forests
-            'khuzait_cheaper_recruits_mounted'    # Vlach light horse: cheaper mounted recruits
-            'khuzait_increased_animal_production' # Transhumant shepherds: more animal production in villages
+            'vlach_carpathian_guides'    # Carpathian Guides: 50% less forest speed penalty, +15% forest sight range
+            'vlach_frontier_horsemen'    # Vlach Light Horse & Pass Guards: 10% cheaper mounted & ranged recruit/upgrade
+            'vlach_transhumant_flocks'   # Transhumant Shepherds: +25% livestock production in Vlach-ruled villages
         )
 
         # Attributes that differ from the template culture. Everything not

@@ -74,7 +74,8 @@ New-Item -ItemType Directory -Force $binOut | Out-Null
 
 $references = 'TaleWorlds.MountAndBlade', 'TaleWorlds.Library', 'TaleWorlds.Core', 'TaleWorlds.Engine',
               'TaleWorlds.Engine.GauntletUI', 'TaleWorlds.GauntletUI', 'TaleWorlds.TwoDimension',
-              'TaleWorlds.ObjectSystem', 'TaleWorlds.Localization', 'TaleWorlds.DotNet', 'TaleWorlds.InputSystem'
+              'TaleWorlds.ObjectSystem', 'TaleWorlds.Localization', 'TaleWorlds.DotNet', 'TaleWorlds.InputSystem',
+              'TaleWorlds.CampaignSystem', 'TaleWorlds.ModuleManager'
 $cscArgs = @('/nologo', '/target:library', '/optimize+', '/debug:portable', '/warnaserror+', '/nostdlib-',
              "/out:$(Join-Path $binOut 'AD1259.Vlach.dll')")
 if ($isRoslyn) { $cscArgs += '/langversion:5'; $cscArgs += '/deterministic' } else { $cscArgs = $cscArgs | Where-Object { $_ -ne '/debug:portable' }; $cscArgs += '/debug:pdbonly' }
@@ -83,6 +84,9 @@ foreach ($r in $references) {
     if (-not (Test-Path $p)) { throw "Missing game assembly: $p" }
     $cscArgs += "/reference:$p"
 }
+$harmonyDll = Join-Path $GameDir 'Modules\Bannerlord.Harmony\bin\Win64_Shipping_Client\0Harmony.dll'
+if (-not (Test-Path $harmonyDll)) { throw "Missing Harmony assembly: $harmonyDll (enable/install Bannerlord.Harmony)" }
+$cscArgs += "/reference:$harmonyDll"
 # The game assemblies target netstandard2.0; .NET Framework 4.7.2+ ships the facade.
 $netstandard = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\netstandard.dll'
 if (-not (Test-Path $netstandard)) { throw "netstandard.dll facade not found ($netstandard); install .NET Framework 4.7.2 or later." }

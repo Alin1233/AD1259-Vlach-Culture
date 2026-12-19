@@ -6,7 +6,14 @@ The files Module/ModuleData/vlach_generated_*.xml are derived from data of
 Yannis and contributors), whose files are open source on condition that its
 authors are credited. That credit must be kept in any redistribution.
 
-No game assets (models, textures, sounds) are included. Equipment, troops and
+No game assets (models, 3D textures, sounds) are included. Equipment, troops and
 scenes are referenced by id only and remain the property of their authors
 (Anno Domini 1259, Swadian Armoury, Open Source Armory / Saddlery / Weaponry,
 Calradic / Expanded Bannerlord Armoury, Templar Armor / Equipment, TaleWorlds).
+
+The character-creation artwork in Module/GUI/Textures/vlach_culture_art.png is
+composed from two public-domain artworks sourced from Wikimedia Commons:
+- Chronicon Pictum (c. 1358), Battle of Posada (1330), Public Domain
+  (File:Chronicon_Pictum_-_Battle_of_Posada.png).
+- Cozia Monastery votive fresco of Mircea the Elder and Mihail (original
+  c. 1390-1391, repainted 1707), Public Domain (File:Mircea_and_Mihail.jpg).

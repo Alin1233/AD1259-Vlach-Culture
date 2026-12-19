@@ -14,6 +14,11 @@
 	<string id="str_player_father_name.vlach" text="{=ad1259vlach_player_father}Radu"/>
 	<string id="str_player_mother_name.vlach" text="{=ad1259vlach_player_mother}Ana"/>
 
+	<!-- Custom Vlach cultural traits -->
+	<string id="str_ad1259vlach_feat_carpathian_guides" text="{=ad1259vlach_feat_carpathian_guides}50% less speed penalty and 15% sight range bonus in forests."/>
+	<string id="str_ad1259vlach_feat_transhumant_flocks" text="{=ad1259vlach_feat_transhumant_flocks}25% production bonus to horse, mule, cow and sheep in villages owned by Vlach rulers."/>
+	<string id="str_ad1259vlach_feat_frontier_horsemen" text="{=ad1259vlach_feat_frontier_horsemen}10% cheaper recruiting and upgrading mounted and ranged troops."/>
+
 	<!-- Titles and names of a Vlach realm -->
 	<string id="str_faction_official.vlach" text="{=ad1259vlach_official_m}a Boyar"/>
 	<string id="str_faction_official.vlach_f" text="{=ad1259vlach_official_f}a Lady"/>

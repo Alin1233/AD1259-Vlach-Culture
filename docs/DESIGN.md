@@ -68,7 +68,8 @@ other, valid equipment sets.
 
 ## The DLL
 
-`src/AD1259.Vlach` (under 300 lines including comments, no Harmony) does two things.
+`src/AD1259.Vlach` uses Harmony (`Bannerlord.Harmony`, already required by AD1259) only for
+things Bannerlord's XML data layer cannot express.
 
 ### 1. Registering the culture with AD1259's character creation
 
@@ -88,21 +89,70 @@ and uses only base-library types, so check 10 can run it against the real `AD125
 outside the game. It runs in `OnSubModuleLoad`, which is safe because `DependedModules` makes
 AD1259 load first, and character creation reads the sets much later.
 
-### 2. Character-creation art
+### 2. Why the DLL uses Harmony: character-creation texts
+
+Bannerlord v1.5.7 constructs every `NarrativeMenu`, `NarrativeMenuOption` and
+`ReviewPageDescription` inline in C# (`CharacterCreationCampaignBehavior` and
+`StoryModeCharacterCreationCampaignBehavior`) via `new TextObject("{=id}...")`, not via
+culture-keyed `GameText` lookups. In addition, `LocalizedTextManager.LoadLanguage` skips XML
+translation files when the active language is English, and replacing a vanilla `{=id}` globally
+would change the text for every Empire-group culture (`bulgaria`, `greek`, `italian`, ...).
+
+Menus and options are built once inside `CharacterCreationManager`'s constructor (before a
+culture is picked) and are never rebuilt when the player goes back and changes culture.
+`CharacterCreationTexts` therefore hooks two methods with Harmony id `AD1259.Vlach`:
+
+- **Postfix** on `CharacterCreationContent.SetSelectedCulture` (fires whenever the player picks
+  or changes culture);
+- **Prefix** on `CharacterCreationManager.StartNarrativeStage` (fires on entering the narrative
+  stage after FaceGen, so male/female youth descriptions match the chosen sex).
+
+On first sight of any `NarrativeMenu`, `NarrativeMenuOption` or `CharacterCreationContent`, it
+snapshots the original `TextObject` references in a `ConditionalWeakTable` (preserving AD1259's
+own `FixYouthMenuTextsPatch` edits for other cultures). When `SelectedCulture.StringId == "vlach"`,
+it resolves each mapped `str_ad1259vlach_cc_*` id from `vlach_charcreation_strings.xml` via
+`GameTexts.TryGetText` and writes the fields by stable `StringId`. For any other culture it
+restores the snapshotted originals verbatim. Missing string ids log `[AD1259_Vlach]` and keep
+the original text.
+
+### 3. Why the DLL uses Harmony: custom Vlach cultural traits
+
+Vanilla cultural feats are hardcoded in `DefaultCulturalFeats.InitializeAll()` and checked by
+reference in the default campaign models. Using vanilla feat ids meant Vlach still displayed
+text like "in villages owned by Khuzait rulers".
+
+`VlachCulturalFeats` adds a Harmony postfix to `DefaultCulturalFeats.InitializeAll()` (which
+runs before `SPCultures` XML loads on both new campaigns and save loads) to register three
+Vlach `FeatObject`s in `MBObjectManager` (`vlach_carpathian_guides`, `vlach_transhumant_flocks`,
+`vlach_frontier_horsemen`), and postfixes the five default campaign models that enforce them:
+`DefaultPartySpeedCalculatingModel.CalculateFinalSpeed`, `DefaultMapVisibilityModel.GetPartySpottingRange`,
+`DefaultVillageProductionCalculatorModel.CalculateDailyProductionAmount`,
+`DefaultPartyWageModel.GetTroopRecruitmentCost`, and
+`DefaultPartyTroopUpgradeModel.GetGoldCostForUpgrade`. All speed/spotting hooks check
+`PartyBaseHelper.HasFeat` and `CurrentNavigationFace.IsValid()` before touching the map scene.
+
+### 4. Character-creation art
 
 AD1259's `GUI/Brushes/ui_CharacterCreation.xml` defines `Culture.Banner.Layer.1..4` with one
-style per culture id. The culture screen switches these brushes to the style named after the
-selected culture, so a culture without styles shows no picture. `CultureArtStyles.Apply`
-copies the `bulgaria` style to a new `vlach` style on each brush (in
-`OnBeforeInitialModuleScreenSetAsRoot`, after UI resources are loaded). The API it uses
-(`UIResourceManager.BrushFactory`, `Brush.GetStyle/AddStyle`, `new Style(brush.Layers)`,
-`Style.FillFrom`) was checked by reflection on the v1.4.8 assemblies.
+style per culture id, and the culture cards look up `CharacterCreation\Culture\<id>` in
+`UIResourceManager.SpriteData`.
+
+`CultureArtStyles` packs the Vlach artwork into a single 2048x1024 RGBA PNG atlas
+(`Module/GUI/Textures/vlach_culture_art.png`) loaded at startup via
+`Texture.LoadTextureFromPath` (falling back to `Texture.CreateFromMemory`, verifying
+`Texture.IsValid`), wrapped in `EngineTexture` -> `TwoDimension.Texture`, and registered under
+a custom `SpriteCategory` (`ui_ad1259vlach_cc`) as `CharacterCreation\Culture\vlach` (card),
+`vlach_4` (banner painting) and transparent `vlach_1..3` (so Bulgarian parallax figures do not
+appear over the painting). It then copies the `bulgaria` style on `Culture.Banner.Layer.1..4`
+as `vlach` and binds each style's `Default` layer to the matching `vlach_1..4` sprite. If the
+PNG fails to load, `CultureArtStyles.ApplySprites` falls back cleanly to Bulgaria's sprite
+aliases.
 
 ### Failure behaviour
 
 Problems are written to the rgl log with the prefix `[AD1259_Vlach]` and shown once on the
-main menu in red. If AD1259's internals change, the only consequence is that *Vlach* is not
-offered at character creation. The data (settlements, nobles, troops) still loads.
+main menu in red. Every patch, field lookup, string lookup and texture load fails soft: a
+broken patch leaves vanilla/AD1259 behaviour untouched instead of crashing character creation.
 
 ## Loyalty
 

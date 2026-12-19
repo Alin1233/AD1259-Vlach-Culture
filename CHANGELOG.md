@@ -1,6 +1,38 @@
 # Changelog
 
-## v1.3.0 (2026-12-19, not yet on Nexus)
+## v1.3.1 (2026-12-19)
+
+Vlach character creation, custom artwork and custom cultural traits.
+
+- **Vlach character-creation texts.** Every menu header, backstory option and review summary
+  shown for a Vlach character now belongs to the 1250s Carpathians and lower Danube instead of
+  Calradia and the Empire: family, early childhood, adolescence (both rural and urban branches),
+  youth, young adulthood, starting age, review page, and the StoryMode escape stage if Campaign
+  is started. All skills, attributes, traits, focus points and gear stay unchanged. Switching
+  back to another culture restores the vanilla/AD1259 texts verbatim. All texts live in
+  `Module/ModuleData/vlach_charcreation_strings.xml` with `{=ad1259vlach_cc_...}` ids.
+- **Custom Vlach culture artwork.** Replaced the copied Bulgarian art on the culture selection
+  screen with two public-domain medieval Vlach artworks packed in
+  `Module/GUI/Textures/vlach_culture_art.png`:
+  - culture banner: the 1358 *Chronicon Pictum* illumination of the Battle of Posada (1330);
+  - culture card: the Cozia Monastery votive fresco of Voivode Mircea the Elder and Mihail.
+  Falls back to Bulgaria's art if texture loading ever fails.
+- **Custom Vlach cultural traits.** Replaced the three copied vanilla traits (which still
+  referred to "Khuzait rulers") with three Vlach-specific `FeatObject`s registered at campaign
+  load:
+  - *Carpathian Guides* (`vlach_carpathian_guides`): 50% less speed penalty and +15% sight range
+    in forests;
+  - *Vlach Light Horse and Pass Guards* (`vlach_frontier_horsemen`): 10% cheaper recruiting and
+    upgrading mounted and ranged troops;
+  - *Transhumant Shepherds* (`vlach_transhumant_flocks`): +25% livestock production (horses,
+    mules, cows, sheep) in villages owned by Vlach rulers.
+- **Harmony dependency.** `AD1259.Vlach.dll` now depends on `Bannerlord.Harmony` (already
+  required by AD1259) to patch character-creation texts and cultural feats cleanly.
+- **Tests.** Added checks 13–15 verifying character-creation strings against the real v1.5.7
+  assemblies and runtime patch/restore behavior (`vlach` vs `bulgaria`), custom artwork atlas
+  and sprite wiring, and custom cultural feat registration and Harmony hooks.
+
+## v1.3.0 (2026-12-19)
 
 Closer to the Vlach lands of 1259. Start a new campaign.
 

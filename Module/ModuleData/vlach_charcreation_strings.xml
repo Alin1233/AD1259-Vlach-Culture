@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	AD1259 - Vlach Culture : character-creation texts shown only when the selected culture
+	is 'vlach'. Loaded as GameText and applied by AD1259Vlach.CharacterCreationTexts
+	(and restored to vanilla/AD1259 texts if the player switches to another culture).
+-->
+<strings>
+	<!-- Menus and review page -->
+	<string id="str_ad1259vlach_cc_menu_parent_title" text="{=ad1259vlach_cc_menu_parent_title}Family"/>
+	<string id="str_ad1259vlach_cc_menu_parent_desc" text="{=ad1259vlach_cc_menu_parent_desc}Along the Carpathians and the lower Danube, you were born into a family of..."/>
+	<string id="str_ad1259vlach_cc_menu_childhood_title" text="{=ad1259vlach_cc_menu_childhood_title}Early Childhood"/>
+	<string id="str_ad1259vlach_cc_menu_childhood_desc" text="{=ad1259vlach_cc_menu_childhood_desc}Growing up in the Vlach lands, you were noted for..."/>
+	<string id="str_ad1259vlach_cc_menu_education_title" text="{=ad1259vlach_cc_menu_education_title}Adolescence"/>
+	<string id="str_ad1259vlach_cc_menu_education_desc" text="{=ad1259vlach_cc_menu_education_desc}Like every youth of the valleys and market towns, you did your share of daily work. You also..."/>
+	<string id="str_ad1259vlach_cc_menu_youth_title" text="{=ad1259vlach_cc_menu_youth_title}Youth"/>
+	<string id="str_ad1259vlach_cc_menu_youth_desc_m" text="{=ad1259vlach_cc_menu_youth_desc_m}With Tatar raids from the steppe and border wars along the Danube and the passes, fighting was never far off. You..."/>
+	<string id="str_ad1259vlach_cc_menu_youth_desc_f" text="{=ad1259vlach_cc_menu_youth_desc_f}In frontier valleys raided by Tatars and fought over by rival lords, some women as well as men learned to bear arms early. You..."/>
+	<string id="str_ad1259vlach_cc_menu_adulthood_title" text="{=ad1259vlach_cc_menu_adulthood_title}Young Adulthood"/>
+	<string id="str_ad1259vlach_cc_menu_adulthood_desc" text="{=ad1259vlach_cc_menu_adulthood_desc}Before you struck out on your own along the Danube and the Carpathian passes, your biggest feat was..."/>
+	<string id="str_ad1259vlach_cc_menu_age_title" text="{=ad1259vlach_cc_menu_age_title}Starting Age"/>
+	<string id="str_ad1259vlach_cc_menu_age_desc" text="{=ad1259vlach_cc_menu_age_desc}You left home to make your own way at the age of..."/>
+	<string id="str_ad1259vlach_cc_review_desc" text="{=ad1259vlach_cc_review_desc}You are ready to set out across the Carpathians and the lower Danube. Review your choices below, or go back to change them."/>
+
+	<!-- Stage 1: Family (Empire group) -->
+	<string id="str_ad1259vlach_cc_opt_empire_lanlord_title" text="{=ad1259vlach_cc_opt_empire_lanlord_title}A boyar's retainers"/>
+	<string id="str_ad1259vlach_cc_opt_empire_lanlord_desc" text="{=ad1259vlach_cc_opt_empire_lanlord_desc}Your father was a trusted rider in the household of a local kenez or boyar. He fought on horseback with spear and shield whenever the voivode called the levy, and taught you to keep a seat in the saddle."/>
+	<string id="str_ad1259vlach_cc_opt_empire_merchant_title" text="{=ad1259vlach_cc_opt_empire_merchant_title}Danube market traders"/>
+	<string id="str_ad1259vlach_cc_opt_empire_merchant_desc" text="{=ad1259vlach_cc_opt_empire_merchant_desc}Your family traded salt, wax, honey, and hides in one of the market towns along the lower Danube. They sent pack trains over the Carpathian passes and south toward Tarnovo, and held a voice among the town's elders."/>
+	<string id="str_ad1259vlach_cc_opt_empire_farmer_title" text="{=ad1259vlach_cc_opt_empire_farmer_title}Free village ploughmen"/>
+	<string id="str_ad1259vlach_cc_opt_empire_farmer_desc" text="{=ad1259vlach_cc_opt_empire_farmer_desc}Your family held their own clearings in a forest valley, with enough grain and pasture to feed themselves and pay the kenez's dues. Free peasants like them formed the bulk of every local host when raiders crossed the river."/>
+	<string id="str_ad1259vlach_cc_opt_empire_artisan_title" text="{=ad1259vlach_cc_opt_empire_artisan_title}Market-town craftsmen"/>
+	<string id="str_ad1259vlach_cc_opt_empire_artisan_desc" text="{=ad1259vlach_cc_opt_empire_artisan_desc}Your family ran a workshop in a fortified river town, turning iron and timber from the hills into tools and fittings for local buyers. Your father spoke at town gatherings and took his turn with a crossbow on the palisade."/>
+	<string id="str_ad1259vlach_cc_opt_empire_hunter_title" text="{=ad1259vlach_cc_opt_empire_hunter_title}Carpathian foresters"/>
+	<string id="str_ad1259vlach_cc_opt_empire_hunter_desc" text="{=ad1259vlach_cc_opt_empire_hunter_desc}Your family lived at the edge of the mountain woods with no ploughland of their own. Your father earned coin by felling timber and trapping martens for their pelts, and fed the household by hunting deer and wild boar in the steep valleys."/>
+	<string id="str_ad1259vlach_cc_opt_empire_vagabond_title" text="{=ad1259vlach_cc_opt_empire_vagabond_title}River-town drifters"/>
+	<string id="str_ad1259vlach_cc_opt_empire_vagabond_desc" text="{=ad1259vlach_cc_opt_empire_vagabond_desc}Your family settled in the hovels outside the palisade of a busy Danube port, scraping a living from unloading barges and odd jobs. Sometimes they worked for smugglers who slipped salt and silver past the tollmen, and you learned the rougher side of the river early."/>
+
+	<!-- Stage 2: Early Childhood -->
+	<string id="str_ad1259vlach_cc_opt_childhood_leadership_title" text="{=ad1259vlach_cc_opt_childhood_leadership_title}your lead among the children."/>
+	<string id="str_ad1259vlach_cc_opt_childhood_leadership_desc" text="{=ad1259vlach_cc_opt_childhood_leadership_desc}Whenever the village children gathered by the stream or in the forest clearing, they waited for you to decide the game. You divided them into sides for mock raids and knew where to post the lookouts."/>
+	<string id="str_ad1259vlach_cc_opt_childhood_brawn_title" text="{=ad1259vlach_cc_opt_childhood_brawn_title}your brawn."/>
+	<string id="str_ad1259vlach_cc_opt_childhood_brawn_desc" text="{=ad1259vlach_cc_opt_childhood_brawn_desc}You grew tall and broad-shouldered early, and the other children wanted you beside them in any scuffle with a rival hamlet. You could swing a woodcutter's axe and heave a heavy stone farther than youths older than you."/>
+	<string id="str_ad1259vlach_cc_opt_childhood_detail_title" text="{=ad1259vlach_cc_opt_childhood_detail_title}your sharp eye and quick feet."/>
+	<string id="str_ad1259vlach_cc_opt_childhood_detail_desc" text="{=ad1259vlach_cc_opt_childhood_detail_desc}You watched everything around the hamlet and stayed light on your feet. You could outrun trouble through the brush, and with a hazelwood bow you rarely missed a fencepost or a hare."/>
+	<string id="str_ad1259vlach_cc_opt_childhood_smart_title" text="{=ad1259vlach_cc_opt_childhood_smart_title}your head for figures."/>
+	<string id="str_ad1259vlach_cc_opt_childhood_smart_desc" text="{=ad1259vlach_cc_opt_childhood_smart_desc}Few children in your valley ever saw a book, but you lingered by the village priest to learn Slavonic letters and counting. On market days you watched the weigh-scales, notched tally sticks, and followed every argument over silver."/>
+	<string id="str_ad1259vlach_cc_opt_childhood_leader_title" text="{=ad1259vlach_cc_opt_childhood_leader_title}your way with people."/>
+	<string id="str_ad1259vlach_cc_opt_childhood_leader_desc" text="{=ad1259vlach_cc_opt_childhood_leader_desc}You listened closely when the elders argued over pastures or tribute, and quickly spotted what each man wanted. You learned how to calm a quarrel or talk stubborn friends into backing your plans."/>
+	<string id="str_ad1259vlach_cc_opt_childhood_horse_title" text="{=ad1259vlach_cc_opt_childhood_horse_title}your skill with horses."/>
+	<string id="str_ad1259vlach_cc_opt_childhood_horse_desc" text="{=ad1259vlach_cc_opt_childhood_horse_desc}You spent every spare hour around the paddocks and grazing meadows, calming nervous colts and riding bareback beside the herdsmen. From the old horse-handlers you picked up poultices and splints that worked on folk as well as beasts."/>
+
+	<!-- Stage 3: Adolescence (6 rural + 6 urban) -->
+	<string id="str_ad1259vlach_cc_opt_education_herder_title" text="{=ad1259vlach_cc_opt_education_herder_title}drove flocks to the summer pastures."/>
+	<string id="str_ad1259vlach_cc_opt_education_herder_desc" text="{=ad1259vlach_cc_opt_education_herder_desc}You climbed with the other youths behind the village sheep and goats into the high Carpathian meadows. You chased down strays on foot across rocky slopes and kept a sling and heavy stones ready for wolves."/>
+	<string id="str_ad1259vlach_cc_opt_education_smith_title" text="{=ad1259vlach_cc_opt_education_smith_title}worked at the valley smithy."/>
+	<string id="str_ad1259vlach_cc_opt_education_smith_desc" text="{=ad1259vlach_cc_opt_education_smith_desc}You helped the village blacksmith pump the bellows and draw out ploughshares, horseshoes, and axe heads. Hours at the anvil hardened your arms and taught you how good iron sounds under the hammer."/>
+	<string id="str_ad1259vlach_cc_opt_education_engineer_title" text="{=ad1259vlach_cc_opt_education_engineer_title}mended timber and ditches."/>
+	<string id="str_ad1259vlach_cc_opt_education_engineer_desc" text="{=ad1259vlach_cc_opt_education_engineer_desc}You helped raise log barns, shore up mill-races, and repair the wooden palisade around the kenez's yard. You learned how beams take weight and how to keep a settlement standing through floods and winter snows."/>
+	<string id="str_ad1259vlach_cc_opt_education_doctor_title" text="{=ad1259vlach_cc_opt_education_doctor_title}gathered herbs in the hills."/>
+	<string id="str_ad1259vlach_cc_opt_education_doctor_desc" text="{=ad1259vlach_cc_opt_education_doctor_desc}An old herb-woman sent you up the wooded ravines for yarrow and willow bark. You learned the hidden trails of the hills and which herbs and barks cooled a fever or closed a cut."/>
+	<string id="str_ad1259vlach_cc_opt_education_hunter_title" text="{=ad1259vlach_cc_opt_education_hunter_title}tracked game in the woods."/>
+	<string id="str_ad1259vlach_cc_opt_education_hunter_desc" text="{=ad1259vlach_cc_opt_education_hunter_desc}You followed an older hunter into the beech forests, checking snares and reading tracks in wet clay. He taught you to stay downwind, wait in cover, and loose your arrow only when the shot was sure."/>
+	<string id="str_ad1259vlach_cc_opt_education_merchant_title" text="{=ad1259vlach_cc_opt_education_merchant_title}hauled goods to the fair."/>
+	<string id="str_ad1259vlach_cc_opt_education_merchant_desc" text="{=ad1259vlach_cc_opt_education_merchant_desc}You led pack mules down to the river fairs with wool and salt to trade for cloth and iron. Bargaining with Bulgarian and Saxon traders taught you how to judge a price and read a buyer's face."/>
+	<string id="str_ad1259vlach_cc_opt_education_watcher_title" text="{=ad1259vlach_cc_opt_education_watcher_title}watched the town garrison drill."/>
+	<string id="str_ad1259vlach_cc_opt_education_watcher_desc" text="{=ad1259vlach_cc_opt_education_watcher_desc}You spent your afternoons near the gates watching the garrison drill with spears and man the timber towers. Listening to the veteran guardsmen taught you how a wall is held when raiders appear outside the ditch."/>
+	<string id="str_ad1259vlach_cc_opt_education_ganger_title" text="{=ad1259vlach_cc_opt_education_ganger_title}ran with rough crowds by the wharves."/>
+	<string id="str_ad1259vlach_cc_opt_education_ganger_desc" text="{=ad1259vlach_cc_opt_education_ganger_desc}The ruffians who controlled the lanes around the river wharves always needed quick youths to carry word of the town watch or back them in a brawl. Even traders' children sometimes fell in with them, learning to handle a knife and keep a sharp lookout."/>
+	<string id="str_ad1259vlach_cc_opt_education_docker_title" text="{=ad1259vlach_cc_opt_education_docker_title}worked at the wharves and yards."/>
+	<string id="str_ad1259vlach_cc_opt_education_docker_desc" text="{=ad1259vlach_cc_opt_education_docker_desc}Between timber docks, stone cellars, and palisade repairs, a Danube town always needed strong backs. You hauled oak beams, rigged hoists, and learned how carpenters fitted joints that held against ice and floodwater."/>
+	<string id="str_ad1259vlach_cc_opt_education_marketer_title" text="{=ad1259vlach_cc_opt_education_marketer_title}worked at the market stalls and inns."/>
+	<string id="str_ad1259vlach_cc_opt_education_marketer_desc" text="{=ad1259vlach_cc_opt_education_marketer_desc}You helped your family weigh salt blocks and settle accounts with boatmen arriving from up and down the Danube. Bargaining with traders from Tarnovo, Hungary, and the Black Sea coast sharpened your tongue."/>
+	<string id="str_ad1259vlach_cc_opt_education_tutor_title" text="{=ad1259vlach_cc_opt_education_tutor_title}studied with a monastery scribe."/>
+	<string id="str_ad1259vlach_cc_opt_education_tutor_desc" text="{=ad1259vlach_cc_opt_education_tutor_desc}Your family paid a literate monk to teach you Slavonic script, reckoning, and chronicles of past rulers and sieges. You read every manuscript you could borrow and learned how records and accounts hold a household together."/>
+	<string id="str_ad1259vlach_cc_opt_education_horser_title" text="{=ad1259vlach_cc_opt_education_horser_title}tended the town stables."/>
+	<string id="str_ad1259vlach_cc_opt_education_horser_desc" text="{=ad1259vlach_cc_opt_education_horser_desc}Your family kept riding horses and pack animals in the town yards, and you managed their fodder, tack, and shoeing. On quiet evenings you rode out past the earthen rampart to race other youths across the flats."/>
+
+	<!-- Stage 4: Youth (6 Empire-group options) -->
+	<string id="str_ad1259vlach_cc_opt_youth_staff_title" text="{=ad1259vlach_cc_opt_youth_staff_title}served in a voivode's household."/>
+	<string id="str_ad1259vlach_cc_opt_youth_staff_desc" text="{=ad1259vlach_cc_opt_youth_staff_desc}A boyar captain picked you to ride as a courier for a voivode on campaign. Mostly you carried messages between camps and saw to spare mounts and provisions, though standing near his tent let you watch how columns marched and ambushes were laid."/>
+	<string id="str_ad1259vlach_cc_opt_youth_guard_title" text="{=ad1259vlach_cc_opt_youth_guard_title}stood watch in a border fortress."/>
+	<string id="str_ad1259vlach_cc_opt_youth_guard_desc" text="{=ad1259vlach_cc_opt_youth_guard_desc}You served in a garrison guarding a Danube crossing or a Hungarian border hold. Between watch shifts on the walls, you drilled with the crossbow and helped repair towers and hoardings."/>
+	<string id="str_ad1259vlach_cc_opt_youth_rider_title" text="{=ad1259vlach_cc_opt_youth_rider_title}rode with the light horse."/>
+	<string id="str_ad1259vlach_cc_opt_youth_rider_desc" text="{=ad1259vlach_cc_opt_youth_rider_desc}Along the Danube plain, Vlachs and Cumans had long ridden together as fast mounted archers who screened an army and vanished before heavy horsemen caught them. Your neighbours pooled silver for a tough steppe pony and a recurve bow so you could answer the levy as a rider."/>
+	<string id="str_ad1259vlach_cc_opt_youth_infantry_title" text="{=ad1259vlach_cc_opt_youth_infantry_title}mustered with the spearmen."/>
+	<string id="str_ad1259vlach_cc_opt_youth_infantry_desc" text="{=ad1259vlach_cc_opt_youth_infantry_desc}When a kenez or the Bulgarian tsar called out the levy, freeholders formed the shield line on foot. You marched with spear, shield, and axe, holding narrow valley roads and river fords against raiders."/>
+	<string id="str_ad1259vlach_cc_opt_youth_skirmisher_title" text="{=ad1259vlach_cc_opt_youth_skirmisher_title}fought with the mountain skirmishers."/>
+	<string id="str_ad1259vlach_cc_opt_youth_skirmisher_desc" text="{=ad1259vlach_cc_opt_youth_skirmisher_desc}Youths too poor for mail and a charger took to the wooded slopes as skirmishers, armed with javelins, hand axes, and short blades. You learned to strike from cover along the passes and slip away before armoured foes could close."/>
+	<string id="str_ad1259vlach_cc_opt_youth_envoys_guard_title" text="{=ad1259vlach_cc_opt_youth_envoys_guard_title}rode in an envoy's escort."/>
+	<string id="str_ad1259vlach_cc_opt_youth_envoys_guard_desc" text="{=ad1259vlach_cc_opt_youth_envoys_guard_desc}Your family placed you among the armed riders escorting a Vlach emissary between local voivodes, Tarnovo, and the Hungarian border courts. Your task was to watch the roads and stand guard, which let you see distant lands and learn how lords deal with one another."/>
+
+	<!-- Stage 5: Young Adulthood (10 reachable options) -->
+	<string id="str_ad1259vlach_cc_opt_adulthood_defeated_enemy_title" text="{=ad1259vlach_cc_opt_adulthood_defeated_enemy_title}you cut down an enemy champion."/>
+	<string id="str_ad1259vlach_cc_opt_adulthood_defeated_enemy_desc" text="{=ad1259vlach_cc_opt_adulthood_defeated_enemy_desc}Many who answer a muster never close with a foe. In a border clash along the river, you stood in the front rank and struck down an armoured enemy warrior in plain sight of your fellows."/>
+	<string id="str_ad1259vlach_cc_opt_adulthood_manhunt_title" text="{=ad1259vlach_cc_opt_adulthood_manhunt_title}you tracked down livestock raiders."/>
+	<string id="str_ad1259vlach_cc_opt_adulthood_manhunt_desc" text="{=ad1259vlach_cc_opt_adulthood_manhunt_desc}When steppe raiders drove off horses and sheep from your valley, the elders turned to you to lead the pursuit. You read their trail through the foothills, penned them in a ravine at dawn, and brought the herds back."/>
+	<string id="str_ad1259vlach_cc_opt_adulthood_caravan_leader_title" text="{=ad1259vlach_cc_opt_adulthood_caravan_leader_title}you led a trade train over the passes."/>
+	<string id="str_ad1259vlach_cc_opt_adulthood_caravan_leader_desc" text="{=ad1259vlach_cc_opt_adulthood_caravan_leader_desc}Your family trusted you to take a string of pack horses carrying salt and hides across the mountains to a neighbouring market town. You kept the guards alert in the narrow passes, bargained past the toll gates, and returned with full purses."/>
+	<string id="str_ad1259vlach_cc_opt_adulthood_workshop_title" text="{=ad1259vlach_cc_opt_adulthood_workshop_title}you set up a town workshop."/>
+	<string id="str_ad1259vlach_cc_opt_adulthood_workshop_desc" text="{=ad1259vlach_cc_opt_adulthood_workshop_desc}Your parents left you little silver, but enough to borrow more and fit out a small tannery near the river gate. You paid off the debt within two winters and sold the shop at a good profit."/>
+	<string id="str_ad1259vlach_cc_opt_adulthood_investor_title" text="{=ad1259vlach_cc_opt_adulthood_investor_title}you cleared and sold valley land."/>
+	<string id="str_ad1259vlach_cc_opt_adulthood_investor_desc" text="{=ad1259vlach_cc_opt_adulthood_investor_desc}With the small sum your parents could spare, you bought a strip of overgrown meadow outside the market town. You felled the scrub, dug drainage ditches, harvested several good seasons of wheat, and sold the plot for far more than it cost."/>
+	<string id="str_ad1259vlach_cc_opt_adulthood_hunter_title" text="{=ad1259vlach_cc_opt_adulthood_hunter_title}you slew a great Carpathian bear."/>
+	<string id="str_ad1259vlach_cc_opt_adulthood_hunter_desc" text="{=ad1259vlach_cc_opt_adulthood_hunter_desc}Wolves and brown bears forever stalk the sheepfolds of the Carpathian foothills. When a huge bear began killing livestock near your hamlet, you went up the ridge with your neighbours and drove home the spear thrust that ended it."/>
+	<string id="str_ad1259vlach_cc_opt_adulthood_siege_survivor_title" text="{=ad1259vlach_cc_opt_adulthood_siege_survivor_title}you held the ramparts in a raid."/>
+	<string id="str_ad1259vlach_cc_opt_adulthood_siege_survivor_desc" text="{=ad1259vlach_cc_opt_adulthood_siege_survivor_desc}Raiders swept down on your market town and tried to storm the timber palisade before relief could arrive. You stood at the loopholes day and night loosing shafts until the attackers broke off and rode away."/>
+	<string id="str_ad1259vlach_cc_opt_adulthood_escapade_high_title" text="{=ad1259vlach_cc_opt_adulthood_escapade_high_title}you survived a notorious brawl in town."/>
+	<string id="str_ad1259vlach_cc_opt_adulthood_escapade_high_desc" text="{=ad1259vlach_cc_opt_adulthood_escapade_high_desc}Whether it started over a girl, a crooked dice throw, or careless words with a boyar's drunken retainers, one trip down to the market town landed you in a fight for your life. Only fast talk and faster heels got you back over the river wall in one piece."/>
+	<string id="str_ad1259vlach_cc_opt_adulthood_escapade_low_title" text="{=ad1259vlach_cc_opt_adulthood_escapade_low_title}you escaped a famous scrape."/>
+	<string id="str_ad1259vlach_cc_opt_adulthood_escapade_low_desc" text="{=ad1259vlach_cc_opt_adulthood_escapade_low_desc}Whether it began over a wager by the wharves, a stolen kiss, or a sharp remark to the wrong captain's men, you landed in a mess that half the town still talks about. Quick wits and quick feet saw you clear of the watch and out of danger."/>
+	<string id="str_ad1259vlach_cc_opt_adulthood_nice_person_title" text="{=ad1259vlach_cc_opt_adulthood_nice_person_title}you earned your neighbours' trust."/>
+	<string id="str_ad1259vlach_cc_opt_adulthood_nice_person_desc" text="{=ad1259vlach_cc_opt_adulthood_nice_person_desc}Folk up and down the valley knew your word could be trusted. You dealt fairly at market, lent grain after a lean harvest, and settled disputes before knives were drawn."/>
+
+	<!-- Stage 6 (Sandbox): Starting Age (numeric titles 20/30/40/50 stay unchanged) -->
+	<string id="str_ad1259vlach_cc_opt_age_young_desc" text="{=ad1259vlach_cc_opt_age_young_desc}You are young and still have much to learn of war and politics, but you have the stamina for long marches across the mountains and years ahead to make a name."/>
+	<string id="str_ad1259vlach_cc_opt_age_adult_desc" text="{=ad1259vlach_cc_opt_age_adult_desc}You are in your prime, with the strength of youth still in your arms and enough hard winters behind you to know how men and lords behave."/>
+	<string id="str_ad1259vlach_cc_opt_age_middle_desc" text="{=ad1259vlach_cc_opt_age_middle_desc}Grey is beginning to show at your temples, and years on the road and in the passes have given you the weight that makes men follow your banner."/>
+	<string id="str_ad1259vlach_cc_opt_age_elder_desc" text="{=ad1259vlach_cc_opt_age_elder_desc}Your youth is behind you, though your wits are sharp and your hands stay steady. You have lived through Tatar raids and shifting kings, and few tricks catch you off guard."/>
+
+	<!-- Stage 6 (StoryMode, if Campaign mode is started) -->
+	<string id="str_ad1259vlach_cc_menu_escape_title" text="{=ad1259vlach_cc_menu_escape_title}Story Background"/>
+	<string id="str_ad1259vlach_cc_menu_escape_desc" text="{=ad1259vlach_cc_menu_escape_desc}Like many families north and south of the Danube, yours lost its home to war and raiding. After armies and Tatar riders stripped your valley bare, your parents sold what remained and set out with you, your elder brother, and your two younger siblings for a safer market town. You never reached it. Raiders fell on the roadside inn where you stopped, killed your parents, and carried off the two youngest children. You and your brother got away because..."/>
+	<string id="str_ad1259vlach_cc_review_desc_story" text="{=ad1259vlach_cc_review_desc_story}You are ready to set out with your brother across the Danube lands to rescue your kin. Review your choices below, or go back to change them."/>
+	<string id="str_ad1259vlach_cc_opt_escape_subdued_title" text="{=ad1259vlach_cc_opt_escape_subdued_title}you cut down a raider."/>
+	<string id="str_ad1259vlach_cc_opt_escape_subdued_desc" text="{=ad1259vlach_cc_opt_escape_subdued_desc}You snatched a belt knife in the smoke and confusion of the raid and struck down a bandit blocking the door."/>
+	<string id="str_ad1259vlach_cc_opt_escape_arrow_title" text="{=ad1259vlach_cc_opt_escape_arrow_title}you drove them back with arrows."/>
+	<string id="str_ad1259vlach_cc_opt_escape_arrow_desc" text="{=ad1259vlach_cc_opt_escape_arrow_desc}You grabbed a bow from the bench and loosed a few shafts toward the raiders, forcing them into cover while you and your brother fled into the trees."/>
+	<string id="str_ad1259vlach_cc_opt_escape_horse_title" text="{=ad1259vlach_cc_opt_escape_horse_title}you broke out on horseback."/>
+	<string id="str_ad1259vlach_cc_opt_escape_horse_desc" text="{=ad1259vlach_cc_opt_escape_horse_desc}You and your brother vaulted onto the last two horses in the burning yard and burst through the riders closing around the inn."/>
+	<string id="str_ad1259vlach_cc_opt_escape_tricked_title" text="{=ad1259vlach_cc_opt_escape_tricked_title}you tricked the raiders."/>
+	<string id="str_ad1259vlach_cc_opt_escape_tricked_desc" text="{=ad1259vlach_cc_opt_escape_tricked_desc}In the uproar you shouted that the innkeeper's silver chest lay in the cellar, then slipped out the unguarded back door with your brother."/>
+	<string id="str_ad1259vlach_cc_opt_escape_breakout_title" text="{=ad1259vlach_cc_opt_escape_breakout_title}you rallied the travellers to break out."/>
+	<string id="str_ad1259vlach_cc_opt_escape_breakout_desc" text="{=ad1259vlach_cc_opt_escape_breakout_desc}You called on the trapped merchants and drovers to rush the gate together. Most fell or were taken, while you and your brother forced a gap and escaped."/>
+	<string id="str_ad1259vlach_cc_opt_escape_fortification_title" text="{=ad1259vlach_cc_opt_escape_fortification_title}you barred the hall long enough to flee."/>
+	<string id="str_ad1259vlach_cc_opt_escape_fortification_desc" text="{=ad1259vlach_cc_opt_escape_fortification_desc}You jammed tables and oak benches against the doorway to hold the raiders back while you and your brother climbed through the rear shutter into the night."/>
+</strings>
